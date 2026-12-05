@@ -16,6 +16,9 @@ from typing import Any, Dict, List, Optional
 
 from app.core.rules import (
     BENCHMARK_CASES,
+    MODULE_FACE_BORDERLINE_MIN,
+    MODULE_FACE_MATCH_THRESHOLD,
+    MODULE_FACE_MIN_PLAUSIBLE,
     evaluate_presensi,
     evaluate_rancangan_awal,
     evaluate_rancangan_uupdp,
@@ -42,8 +45,13 @@ _CASE_DETAILS: Dict[str, str] = {
 def evaluate_initial_rule(
     face_score: float, distance_m: float, late_minutes: float
 ) -> Dict[str, Any]:
-    """Rigid design evaluation (adapter)."""
-    status, reason = evaluate_rancangan_awal(face_score, distance_m, late_minutes)
+    """Rigid design evaluation using the official Module 13 threshold (>= 0.85)."""
+    status, reason = evaluate_rancangan_awal(
+        face_score,
+        distance_m,
+        late_minutes,
+        face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+    )
     return {
         "status": status.value,
         "is_valid": status.value in ("HADIR", "TERLAMBAT"),
@@ -58,9 +66,14 @@ def evaluate_uu_pdp_rule(
     late_minutes: float,
     context_note: str = "",
 ) -> Dict[str, Any]:
-    """UU PDP design evaluation (adapter)."""
+    """UU PDP design evaluation using the official Module 13 thresholds."""
     status, reason, requires_oversight, legal_basis = evaluate_rancangan_uupdp(
-        face_score, distance_m, late_minutes
+        face_score,
+        distance_m,
+        late_minutes,
+        face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+        face_borderline_min=MODULE_FACE_BORDERLINE_MIN,
+        face_min_plausible=MODULE_FACE_MIN_PLAUSIBLE,
     )
     return {
         "status": status.value,
@@ -96,6 +109,9 @@ def run_benchmark() -> List[Dict[str, Any]]:
             distance_meters=distance,
             late_minutes=late,
             simulated_case=case_id,
+            face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+            face_borderline_min=MODULE_FACE_BORDERLINE_MIN,
+            face_min_plausible=MODULE_FACE_MIN_PLAUSIBLE,
         )
 
         rescued = (

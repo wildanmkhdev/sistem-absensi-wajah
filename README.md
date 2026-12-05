@@ -10,7 +10,7 @@ pinned: false
 
 # Sistem Presensi Wajah AI
 
-Presensi perkuliahan berbasis pengenalan wajah dan GPS dengan keputusan otomatis yang dapat ditinjau manusia (human oversight), sesuai UU PDP No. 27/2022 Pasal 34.
+Presensi perkuliahan berbasis pengenalan wajah dan GPS dengan keputusan otomatis yang dapat ditinjau manusia (human oversight), sesuai UU PDP No. 27/2022 Pasal 10 ayat (1) & Pasal 34 ayat (2).
 
 ## Fitur
 
@@ -23,7 +23,7 @@ Presensi perkuliahan berbasis pengenalan wajah dan GPS dengan keputusan otomatis
 ## Role & Autentikasi
 
 - **Mahasiswa** (`nim` / default credential mahasiswa) — Presensi Sesi Aktif, Riwayat Presensi Saya, Pendaftaran & Penghapusan Biometrik Wajah (UU PDP).
-- **Dosen** (`dosen` / `dosen123`) — Manajemen Sesi Kuliah & Geofence, Review Dosen (Human Oversight Pasal 34), Riwayat Kelas Lengkap, Benchmark Studi Kasus M1–M6 (Dry-Run).
+- **Dosen** (`dosen` / `dosen123`) — Manajemen Sesi Kuliah & Geofence, Review Dosen (Human Oversight Pasal 10 & 34), Riwayat Kelas Lengkap, Benchmark Studi Kasus M1–M6 (Dry-Run).
 
 Autentikasi menggunakan JSON Web Token (JWT) dengan penegakan `AUTH_SECRET`. Identitas presensi diikat langsung ke klaim token sesi untuk mencegah spoofing NIM.
 

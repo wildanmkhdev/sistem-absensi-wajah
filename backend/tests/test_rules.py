@@ -9,6 +9,9 @@ from app.core.rules import (
     FACE_BORDERLINE_MIN,
     FACE_MATCH_THRESHOLD,
     MAX_VALID_LATE_MINUTES,
+    MODULE_FACE_BORDERLINE_MIN,
+    MODULE_FACE_MATCH_THRESHOLD,
+    MODULE_FACE_MIN_PLAUSIBLE,
     AttendanceStatus,
     compute_late_minutes,
     evaluate_presensi,
@@ -81,7 +84,15 @@ def test_compute_late_minutes_accepts_iso_strings():
 
 
 def test_benchmark_cases_match_expected_policy_outcomes():
-    expected = {
+    expected_awal = {
+        "M1": AttendanceStatus.HADIR,
+        "M2": AttendanceStatus.HADIR,
+        "M3": AttendanceStatus.TIDAK_SAH,
+        "M4": AttendanceStatus.TIDAK_SAH,
+        "M5": AttendanceStatus.TIDAK_SAH,
+        "M6": AttendanceStatus.TERLAMBAT,
+    }
+    expected_uupdp = {
         "M1": AttendanceStatus.HADIR,
         "M2": AttendanceStatus.HADIR,
         "M3": AttendanceStatus.PERLU_VERIFIKASI_DOSEN,
@@ -89,12 +100,28 @@ def test_benchmark_cases_match_expected_policy_outcomes():
         "M5": AttendanceStatus.PERLU_VERIFIKASI_DOSEN,
         "M6": AttendanceStatus.TERLAMBAT,
     }
-    assert [c["id"] for c in BENCHMARK_CASES] == list(expected)
+    expected_scores = {
+        "M1": 0.92,
+        "M2": 0.85,
+        "M3": 0.78,
+        "M4": 0.95,
+        "M5": 0.40,
+        "M6": 0.91,
+    }
+    assert [c["id"] for c in BENCHMARK_CASES] == list(expected_uupdp)
     for case in BENCHMARK_CASES:
+        assert case["score"] == expected_scores[case["id"]], case["id"]
         result = evaluate_presensi(
-            case["score"], case["distance"], case["late"], simulated_case=case["id"]
+            case["score"],
+            case["distance"],
+            case["late"],
+            simulated_case=case["id"],
+            face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+            face_borderline_min=MODULE_FACE_BORDERLINE_MIN,
+            face_min_plausible=MODULE_FACE_MIN_PLAUSIBLE,
         )
-        assert result["status_uupdp"] == expected[case["id"]].value, case["id"]
+        assert result["status_awal"] == expected_awal[case["id"]].value, case["id"]
+        assert result["status_uupdp"] == expected_uupdp[case["id"]].value, case["id"]
 
 
 def test_max_valid_late_minutes_is_thirty():

@@ -129,8 +129,8 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--ink)] flex flex-col font-sans selection:bg-[var(--yellow)] selection:text-[var(--on-yellow)]">
-      {/* Navigation (Desktop Topbar + Mobile Sidebar Drawer) */}
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--ink)] flex flex-col font-sans selection:bg-[var(--bento-cyan)] selection:text-[#0A0C0F]">
+      {/* Navigation (Desktop Segmented Pill Topbar + Mobile Sidebar Drawer) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -140,8 +140,8 @@ export const App: React.FC = () => {
         onLogout={handleLogout}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3.5 sm:px-6 pt-2 pb-5 md:py-7 overflow-x-clip">
+      {/* Main Bento Content Container */}
+      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3.5 sm:px-6 pt-3 pb-6 md:py-7 overflow-x-clip">
         <MobileFrame
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -186,17 +186,21 @@ export const App: React.FC = () => {
         </MobileFrame>
       </main>
 
-      {/* Editorial Paper & Mono Desktop Colophon Footer */}
-      <footer className="hidden sm:block bg-[var(--surface)] border-t-2 border-[var(--edge)] py-4 text-xs text-[var(--soft)] mt-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+      {/* Minimal Bento Colophon Footer */}
+      <footer className="hidden sm:block bg-[var(--shell)] border-t border-[var(--line)] py-4 text-xs text-[var(--soft)] mt-8">
+        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="font-display text-base text-[var(--ink)] leading-none">PresenSI</span>
-            <span className="text-[var(--muted)]">•</span>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--soft)]">
+            <span className="font-display font-bold text-sm tracking-tight text-[var(--ink)] leading-none">
+              PresenSI
+            </span>
+            <span className="text-[var(--muted)]" aria-hidden="true">
+              /
+            </span>
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--soft)]">
               Sistem Presensi Wajah &amp; Human Oversight
             </span>
           </div>
-          <span className="hlb-tag paper">UU PDP No. 27/2022</span>
+          <span className="bento-eyebrow text-[var(--ink)]">UU PDP No. 27/2022</span>
         </div>
       </footer>
     </div>

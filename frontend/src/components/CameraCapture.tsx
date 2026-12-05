@@ -216,55 +216,58 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
   const boxStyle =
     livePreview?.match_status === 'MATCH'
       ? {
-          border: 'border-[#86CFA2]',
-          pillBg: 'bg-[#86CFA2] text-[#16241C] border-[#16241C]',
+          border: 'border-[#34D399]',
+          pillBg: 'bg-[#34D399] text-[#0A0C0F] border-[#0A0C0F]/20',
         }
       : livePreview?.match_status === 'BORDERLINE'
       ? {
-          border: 'border-[#FCE8B2]',
-          pillBg: 'bg-[#FCE8B2] text-[#1C2620] border-[#1C2620]',
+          border: 'border-[#FFE169]',
+          pillBg: 'bg-[#FFE169] text-[#0E0F12] border-[#0E0F12]/20',
         }
       : livePreview?.match_status === 'MISMATCH'
       ? {
-          border: 'border-[#F26B63]',
-          pillBg: 'bg-[#F6C7C4] text-[#1C2620] border-[#1C2620]',
+          border: 'border-[#F87171]',
+          pillBg: 'bg-[#F87171] text-[#0A0C0F] border-[#0A0C0F]/20',
         }
       : {
-          border: 'border-[#FBF8F1]',
-          pillBg: 'bg-[#FBF8F1] text-[#1C2620] border-[#1C2620]',
+          border: 'border-[#00D4FF]',
+          pillBg: 'bg-[#00D4FF] text-[#0A0C0F] border-[#0A0C0F]/20',
         };
 
   return (
     <div
       id="camera-capture-viewport"
-      className="hlb-panel overflow-hidden flex flex-col"
+      className="bento-card overflow-hidden flex flex-col"
     >
       {/* Top Header */}
-      <div className="px-4 py-3 border-b border-[var(--edge)] bg-[var(--surface)] flex items-center justify-between gap-2">
-        <div className="flex items-center space-x-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--paper)] border border-[var(--edge)] flex items-center justify-center text-[var(--ink)] shrink-0">
-            <IconFaceScan className="w-4 h-4" />
+      <div className="px-5 py-4 border-b border-[var(--line)] bg-[var(--surface)] flex items-center justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <span className="bento-eyebrow">Biometrik Kamera</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[var(--bento-sage)] flex items-center justify-center text-[var(--ink)] shrink-0">
+              <IconFaceScan className="w-4 h-4" />
+            </div>
+            <h3 className="font-display font-bold text-lg text-[var(--ink)] leading-none truncate">
+              Kamera Swafoto Langsung
+            </h3>
           </div>
-          <h3 className="font-display font-normal text-lg sm:text-xl text-[var(--ink)] leading-none truncate">
-            Kamera Swafoto Langsung
-          </h3>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {capturedImage ? (
             <span className="hlb-tag ok">TERAMBIL</span>
           ) : cameraActive ? (
-            <span className="hlb-tag accent">LIVE</span>
+            <span className="hlb-tag cyan">LIVE</span>
           ) : (
             <span className="hlb-tag neutral">STANDBY</span>
           )}
         </div>
       </div>
 
-      {/* Camera Viewfinder Frame */}
-      <div className="p-3 sm:p-4 bg-[var(--bg)] space-y-2.5">
-        <div className="relative w-full aspect-4/3 max-h-[360px] bg-[#161513] rounded-xl border border-[var(--edge)] shadow-[3px_3px_0_var(--shadow)] overflow-hidden flex items-center justify-center">
+      {/* Dark Viewfinder Frame */}
+      <div className="p-4 bg-[var(--surface-alt)] space-y-3">
+        <div className="relative w-full aspect-4/3 max-h-[380px] bg-[#0E0F12] rounded-2xl border border-[var(--edge)]/30 overflow-hidden flex items-center justify-center">
           {shutterFlash && (
-            <div className="absolute inset-0 bg-[var(--paper)] z-40 transition-opacity duration-150 opacity-90 pointer-events-none" />
+            <div className="absolute inset-0 bg-white z-40 transition-opacity duration-150 opacity-85 pointer-events-none" />
           )}
 
           {/* Live Video Element */}
@@ -280,8 +283,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
 
           {/* Top-left Camera Orientation Pill */}
           {!capturedImage && cameraActive && (
-            <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex items-center gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#1C2620]/85 text-[#F4EFE3] border border-[#6E8075]">
+            <div className="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-1.5">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#0E0F12]/80 text-[#F6F7F9] border border-white/15">
                 {facingMode === 'user' ? 'KAMERA DEPAN' : 'KAMERA BELAKANG'}
               </span>
             </div>
@@ -290,7 +293,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
           {/* Real-Time Face Tracking Box + Name & Match % Label */}
           {!capturedImage && cameraActive && enableRealtimePreview && livePreview?.detected && livePreview.bbox && (
             <div
-              className={`absolute z-20 pointer-events-none rounded-xl border-2 transition-all duration-300 ease-out ${boxStyle.border}`}
+              className={`absolute z-20 pointer-events-none rounded-2xl border-2 transition-all duration-300 ease-out ${boxStyle.border}`}
               style={{
                 left: `${Math.max(2, Math.min(94, livePreview.bbox.x * 100))}%`,
                 top: `${Math.max(2, Math.min(92, livePreview.bbox.y * 100))}%`,
@@ -301,7 +304,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
               {/* Floating Identity + Score % Tag above the face box */}
               <div className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-mono text-[10.5px] font-semibold shadow-[2px_2px_0_rgba(0,0,0,0.45)] tabular-nums ${boxStyle.pillBg}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-mono text-[10.5px] font-semibold tabular-nums ${boxStyle.pillBg}`}
                 >
                   <span className="max-w-[130px] truncate">
                     {livePreview.matched_name || 'Subjek'}
@@ -321,10 +324,10 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
           {!capturedImage && cameraActive && (!enableRealtimePreview || !livePreview?.detected) && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 p-4">
               <div className="relative w-44 h-52 sm:w-52 sm:h-60 flex items-center justify-center">
-                <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 rounded-tl-xl border-[var(--yellow)]" />
-                <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 rounded-tr-xl border-[var(--yellow)]" />
-                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 rounded-bl-xl border-[var(--yellow)]" />
-                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 rounded-br-xl border-[var(--yellow)]" />
+                <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 rounded-tl-xl border-[var(--bento-cyan)]" />
+                <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 rounded-tr-xl border-[var(--bento-cyan)]" />
+                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 rounded-bl-xl border-[var(--bento-cyan)]" />
+                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 rounded-br-xl border-[var(--bento-cyan)]" />
               </div>
             </div>
           )}
@@ -334,13 +337,13 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
             <div className="relative w-full h-full">
               <img src={capturedImage} alt="Hasil Swafoto" className="w-full h-full object-cover" />
 
-              <div className="absolute bottom-3 inset-x-3 bg-[var(--surface)] rounded-xl p-2.5 border border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)] flex items-center justify-between gap-2">
+              <div className="absolute bottom-3 inset-x-3 bg-[var(--surface)]/95 rounded-2xl p-2.5 border border-[var(--edge)] flex items-center justify-between gap-2">
                 <span className="hlb-tag ok">Swafoto Siap</span>
                 <button
                   type="button"
                   onClick={onClearCapture}
                   disabled={disabled}
-                  className="hlb-btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-1.5 cursor-pointer disabled:opacity-40"
+                  className="hlb-btn-secondary font-mono text-[11px] uppercase tracking-wider px-3.5 py-1.5"
                 >
                   Ambil Ulang
                 </button>
@@ -350,22 +353,22 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
 
           {/* View: Camera Inactive or Error */}
           {!capturedImage && !cameraActive && (
-            <div className="text-center p-5 space-y-3 max-w-xs z-10 text-[#F4EFE3]">
-              <div className="w-11 h-11 rounded-xl bg-[var(--paper)] border border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)] text-[var(--on-yellow)] mx-auto flex items-center justify-center">
-                <AlertCircle className="w-5 h-5 text-[var(--red)]" />
+            <div className="text-center p-5 space-y-3 max-w-xs z-10 text-[#F6F7F9]">
+              <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 mx-auto flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-[#F87171]" />
               </div>
               <div>
                 <p className="font-sans text-xs sm:text-sm font-semibold leading-relaxed">
                   {isInitializing ? 'Memulai kamera...' : cameraError || 'Kamera belum aktif.'}
                 </p>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[#ADA79A] mt-1">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#9CA2AF] mt-1">
                   Izinkan akses kamera pada browser untuk melanjutkan
                 </p>
               </div>
               <button
                 type="button"
                 onClick={startCamera}
-                className="hlb-btn-primary text-xs uppercase tracking-wider px-4 py-2 cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-[var(--bento-cyan)] text-[#0A0C0F] font-display font-bold text-xs uppercase tracking-wider px-5 py-2.5 hover:opacity-90 transition cursor-pointer"
               >
                 Aktifkan Kamera
               </button>
@@ -376,12 +379,12 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
         {/* Real-Time Camera Quality & Lighting Guidance Banner */}
         {!capturedImage && cameraActive && enableRealtimePreview && (
           <div
-            className={`rounded-xl px-3.5 py-2.5 border border-[var(--edge)] flex items-start gap-2.5 transition-colors ${
+            className={`rounded-2xl px-3.5 py-3 border flex items-start gap-2.5 transition-colors ${
               livePreview?.guidance.level === 'ok'
-                ? 'bg-[var(--mint)]'
+                ? 'bg-[var(--mint)] border-[var(--green)]/30'
                 : livePreview?.guidance.level === 'error'
-                ? 'bg-[var(--pink)]'
-                : 'bg-[var(--paper)]'
+                ? 'bg-[var(--pink)] border-[var(--red)]/30'
+                : 'bg-[var(--surface)] border-[var(--line)]'
             }`}
           >
             <div className="mt-0.5 shrink-0">
@@ -419,29 +422,25 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
       </div>
 
       {/* Shutter Controls Bar (Live Camera Only — No File Upload) */}
-      <div className="px-4 py-3 bg-[var(--surface)] border-t border-[var(--edge)]">
+      <div className="px-4 py-3.5 bg-[var(--surface)] border-t border-[var(--line)]">
         <div className="flex items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={toggleFacingMode}
             disabled={disabled}
-            className="hlb-btn-secondary w-11 h-11 p-0 flex items-center justify-center cursor-pointer disabled:opacity-40 shrink-0"
+            className="hlb-btn-secondary w-11 h-11 p-0 shrink-0"
             title="Ganti Kamera Depan/Belakang"
             aria-label="Ganti Kamera Depan atau Belakang"
           >
             <SwitchCamera className="w-4 h-4" />
           </button>
 
-          {/* Tactile Primary Capture Button */}
+          {/* Primary Capture Pill Button */}
           <button
             type="button"
             onClick={capturedImage ? onClearCapture : takeSnapshot}
             disabled={disabled || (!cameraActive && !capturedImage && isInitializing)}
-            className={`hlb-btn-primary flex-1 h-11 px-4 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer ${
-              disabled || (!cameraActive && !capturedImage && isInitializing)
-                ? 'opacity-40 cursor-not-allowed'
-                : ''
-            }`}
+            className="hlb-btn-primary flex-1 h-11 px-5 text-xs uppercase tracking-wider"
             title={capturedImage ? 'Ambil Ulang Foto' : 'Ambil Foto Wajah'}
           >
             <IconCameraView className="w-4 h-4" />

@@ -53,6 +53,9 @@ from app.core.rules import (  # noqa: E402
     FACE_MIN_PLAUSIBLE,
     MAX_ONTIME_LATE_MINUTES,
     MAX_VALID_LATE_MINUTES,
+    MODULE_FACE_BORDERLINE_MIN,
+    MODULE_FACE_MATCH_THRESHOLD,
+    MODULE_FACE_MIN_PLAUSIBLE,
     AttendanceStatus,
     compute_late_minutes,
     evaluate_presensi,
@@ -891,6 +894,8 @@ def submit_presensi(
         "identity_check": identity_check,
         "thresholds": {
             "face_match": FACE_MATCH_THRESHOLD,
+            "face_borderline_min": FACE_BORDERLINE_MIN,
+            "face_min_plausible": FACE_MIN_PLAUSIBLE,
             "on_time_max_minutes": MAX_ONTIME_LATE_MINUTES,
             "late_max_minutes": MAX_VALID_LATE_MINUTES,
             "radius_m": float(session.get("radius_m") or MAX_VALID_DISTANCE_METERS),
@@ -1043,6 +1048,9 @@ def simulate_presensi(
         distance_meters=float(case["distance"]),
         late_minutes=float(case["late"]),
         simulated_case=case["id"],
+        face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+        face_borderline_min=MODULE_FACE_BORDERLINE_MIN,
+        face_min_plausible=MODULE_FACE_MIN_PLAUSIBLE,
     )
     return {
         "case_id": case["id"],

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle, RefreshCw, Search } from 'lucide-react';
+import { CheckCircle, RefreshCw, Scale, Search } from 'lucide-react';
 import { fetchOversightAttendances, resolveOversight } from '../api';
 import { LecturerResolveModal } from '../components/LecturerResolveModal';
+import { BentoArrowButton, BentoPulseBadge } from '../components/BentoPrimitives';
 import type { AttendanceRecord } from '../types';
-import { IconAuditScale } from '../components/icons/FlaticonIcons';
 import { formatDistance } from '../utils/geo';
 
 interface OversightPageProps {
@@ -85,53 +85,85 @@ export const OversightPage: React.FC<OversightPageProps> = ({
   );
 
   return (
-    <div className="space-y-5 max-w-5xl mx-auto font-sans">
-      {/* Header */}
-      <div className="hlb-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[var(--yellow)] border-2 border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)] flex items-center justify-center shrink-0">
-            <IconAuditScale className="w-6 h-6" />
+    <div className="space-y-5 max-w-6xl mx-auto font-sans">
+      {/* Bento Header Strip */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Hero Tile (.bento-dark, span 5) */}
+        <div className="bento-dark lg:col-span-5 p-6 flex flex-col justify-between gap-4">
+          <div>
+            <span className="bento-eyebrow">HUMAN OVERSIGHT</span>
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-[1.15] mt-3">
+              Review Verifikasi Dosen
+            </h1>
+            <p className="text-sm text-[var(--soft)] mt-2 leading-relaxed">
+              Intervensi manusia atas anomali biometrik wajah &amp; geofence sebelum status presensi dikunci.
+            </p>
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display font-normal text-2xl sm:text-3xl leading-tight text-[var(--ink)]">
-                Review Verifikasi Dosen
-              </h1>
-              <span
-                className={`hlb-tag font-mono tabular-nums ${
-                  pendingList.length > 0 ? 'accent' : 'ok'
-                }`}
-              >
-                {pendingList.length} Antrean
-              </span>
+          <div className="font-mono text-[11px] text-[var(--soft)] pt-2 border-t border-white/10">
+            Pengampu: <span className="text-[var(--ink)] font-semibold">{lecturerName}</span>
+          </div>
+        </div>
+
+        {/* Pending Queue Count Tile (.bento-yellow, span 3) */}
+        <div className="bento-yellow lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">ANTREAN PENDING</span>
+            <BentoPulseBadge size={36} active={pendingList.length > 0} />
+          </div>
+
+          <div>
+            <div className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-none tabular-nums">
+              {pendingList.length}
             </div>
-            <p className="text-sm text-[var(--soft)] mt-0.5">
-              Intervensi manusia atas anomali biometrik &amp; geofence (UU PDP No. 27/2022 Pasal 34).
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-2">
+              {pendingList.length > 0
+                ? 'Menunggu verifikasi manual'
+                : 'Semua antrean terselesaikan'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full lg:w-auto">
-          <div className="relative flex-1 lg:w-64">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--soft)]" />
-            <input
-              type="text"
-              placeholder="Cari NIM atau Nama..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="hlb-input w-full text-sm pl-10 pr-3.5 py-2"
-            />
+        {/* UU PDP Pasal 34 Notice Tile (.bento-sage, span 4) */}
+        <div className="bento-sage lg:col-span-4 p-6 flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">UU PDP PASAL 34</span>
+            <Scale className="w-4 h-4 text-[var(--ink)] opacity-75" />
           </div>
-          <button
-            onClick={loadData}
-            disabled={isLoading}
-            aria-label="Segarkan data"
-            title="Segarkan data"
-            className="hlb-btn-secondary h-10 w-10 flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="space-y-1.5">
+            <h2 className="font-display font-bold text-base text-[var(--ink)] tracking-tight">
+              Kepatuhan Peninjauan Manusia
+            </h2>
+            <p className="text-xs text-[var(--soft)] leading-relaxed">
+              UU PDP No. 27/2022 Pasal 10 ayat (1) &amp; Pasal 34 ayat (2) menjamin hak subjek data atas verifikasi manusia untuk keputusan otomatis.
+            </p>
+          </div>
+          <div className="font-mono text-[11px] font-semibold text-[var(--ink)] pt-2 border-t border-[var(--line)]">
+            SLA Keputusan: Maksimal 1×24 Jam
+          </div>
         </div>
+      </div>
+
+      {/* Search & Refresh Toolbar */}
+      <div className="bento-card p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--soft)]" />
+          <input
+            type="text"
+            placeholder="Cari NIM, Nama Mahasiswa, atau Kasus..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="hlb-input w-full text-sm pl-10 pr-3.5 py-2.5"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={loadData}
+          disabled={isLoading}
+          className="hlb-btn-secondary text-xs font-mono uppercase tracking-wider px-4 py-2.5 shrink-0 cursor-pointer disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <span>Segarkan Antrean</span>
+        </button>
       </div>
 
       {notification && (
@@ -142,159 +174,130 @@ export const OversightPage: React.FC<OversightPageProps> = ({
         >
           <span>{notification.message}</span>
           <button
+            type="button"
             onClick={() => setNotification(null)}
-            className="hlb-btn-secondary text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 cursor-pointer shrink-0"
+            className="hlb-btn-secondary text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 cursor-pointer shrink-0"
           >
             Tutup
           </button>
         </div>
       )}
 
-      {/* Pending Queue Panel */}
-      <div className="hlb-panel overflow-hidden">
-        {isLoading ? (
-          <div className="py-14 flex flex-col items-center justify-center text-[var(--soft)] gap-2.5">
-            <RefreshCw className="w-6 h-6 animate-spin text-[var(--soft)]" />
-            <span className="font-mono text-xs uppercase tracking-wider">
-              Memuat antrean verifikasi...
-            </span>
+      {/* Queue Items */}
+      {isLoading ? (
+        <div className="bento-card py-14 flex flex-col items-center justify-center text-[var(--soft)] gap-2.5">
+          <RefreshCw className="w-6 h-6 animate-spin text-[var(--soft)]" />
+          <span className="font-mono text-xs uppercase tracking-wider">
+            Memuat antrean verifikasi...
+          </span>
+        </div>
+      ) : filteredPending.length === 0 ? (
+        <div className="bento-card py-14 px-6 text-center space-y-2.5">
+          <div className="w-12 h-12 rounded-full bg-[var(--mint)] border border-[var(--line)] flex items-center justify-center mx-auto">
+            <CheckCircle className="w-6 h-6 text-[var(--green)]" />
           </div>
-        ) : filteredPending.length === 0 ? (
-          <div className="py-14 px-6 text-center space-y-2">
-            <div className="w-12 h-12 rounded-full bg-[var(--mint)] border-2 border-[var(--edge)] shadow-[3px_3px_0_var(--shadow)] flex items-center justify-center mx-auto">
-              <CheckCircle className="w-6 h-6 text-[var(--green)]" />
-            </div>
-            <p className="font-display font-normal text-2xl text-[var(--ink)]">
-              Tidak Ada Antrean Verifikasi
-            </p>
-            <p className="text-sm text-[var(--soft)] max-w-md mx-auto">
-              Semua presensi telah tervalidasi atau tidak ada anomali yang membutuhkan intervensi dosen.
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="hlb-table w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="px-5 py-3.5">Mahasiswa</th>
-                    <th className="px-3 py-3.5 text-center">Skor Wajah</th>
-                    <th className="px-3 py-3.5 text-center">Jarak GPS</th>
-                    <th className="px-3 py-3.5 text-center">Telat</th>
-                    <th className="px-3 py-3.5 text-center">Status</th>
-                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPending.map((item) => (
-                    <tr key={item.id} className="bg-[var(--paper)]/50">
-                      <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[var(--ink)]">
-                          {item.name || 'Mahasiswa'}
-                        </div>
-                        <div className="text-[var(--soft)] font-mono text-xs flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span>NIM {item.nim}</span>
-                          {item.simulated_case && (
-                            <span className="hlb-tag accent">Kasus {item.simulated_case}</span>
-                          )}
-                        </div>
-                      </td>
-
-                      <td className="px-3 py-3.5 text-center font-mono font-semibold text-[var(--ink)] tabular-nums">
-                        {(item.similarity_score * 100).toFixed(0)}%
-                      </td>
-
-                      <td className="px-3 py-3.5 text-center font-mono text-[var(--soft)] tabular-nums">
-                        {formatDistance(item.distance_meters)}
-                      </td>
-
-                      <td className="px-3 py-3.5 text-center font-mono text-[var(--soft)] tabular-nums">
-                        {item.late_minutes}m
-                      </td>
-
-                      <td className="px-3 py-3.5 text-center">
-                        <span className="hlb-tag paper">Pending Review</span>
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedAttendance(item)}
-                          className="hlb-btn-primary text-xs font-mono uppercase tracking-wider px-4 py-2 cursor-pointer"
-                        >
-                          Periksa
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Cards */}
-            <div className="md:hidden p-4 space-y-3">
-              {filteredPending.map((item) => (
-                <div
-                  key={item.id}
-                  className="hlb-tile bg-[var(--paper)] p-4 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-[var(--ink)] text-base">
-                        {item.name || 'Mahasiswa'}
-                      </div>
-                      <div className="font-mono text-xs text-[var(--soft)]">
-                        NIM {item.nim}
-                      </div>
+          <p className="font-display font-bold text-xl text-[var(--ink)] tracking-tight">
+            Tidak Ada Antrean Verifikasi
+          </p>
+          <p className="text-sm text-[var(--soft)] max-w-md mx-auto">
+            {searchQuery.trim()
+              ? 'Tidak ada mahasiswa dalam antrean yang cocok dengan kata kunci pencarian.'
+              : 'Semua presensi telah tervalidasi atau tidak ada anomali yang membutuhkan intervensi dosen.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredPending.map((item) => {
+            const scorePct = Math.max(
+              0,
+              Math.min(100, Math.round(item.similarity_score * 100))
+            );
+            return (
+              <div
+                key={item.id}
+                className="bento-card p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3.5">
+                  {/* Top Eyebrows + Arrow */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="bento-eyebrow">PENDING REVIEW</span>
+                      {item.simulated_case && (
+                        <span className="hlb-tag accent font-mono">
+                          Kasus {item.simulated_case}
+                        </span>
+                      )}
                     </div>
-                    {item.simulated_case ? (
-                      <span className="hlb-tag accent">Kasus {item.simulated_case}</span>
-                    ) : (
-                      <span className="hlb-tag paper">Pending</span>
-                    )}
+                    <BentoArrowButton
+                      onClick={() => setSelectedAttendance(item)}
+                      ariaLabel={`Periksa presensi ${item.name || item.nim}`}
+                    />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="bg-[var(--surface)] border-2 border-[var(--edge)] rounded-lg p-2">
-                      <span className="block font-mono text-[10px] uppercase text-[var(--soft)]">
-                        Wajah
+                  {/* Student Identity */}
+                  <div>
+                    <h3 className="font-display font-bold text-lg text-[var(--ink)] tracking-tight leading-snug">
+                      {item.name || 'Mahasiswa'}
+                    </h3>
+                    <p className="font-mono text-xs text-[var(--soft)] mt-0.5">
+                      NIM {item.nim}
+                    </p>
+                  </div>
+
+                  {/* Similarity Progress Bar */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-[var(--soft)] uppercase tracking-wider">
+                        Skor Kemiripan Wajah
                       </span>
-                      <span className="font-mono font-semibold text-xs text-[var(--ink)] tabular-nums">
-                        {(item.similarity_score * 100).toFixed(0)}%
+                      <span className="font-bold text-[var(--ink)] tabular-nums">
+                        {scorePct}%
                       </span>
                     </div>
-                    <div className="bg-[var(--surface)] border-2 border-[var(--edge)] rounded-lg p-2">
-                      <span className="block font-mono text-[10px] uppercase text-[var(--soft)]">
-                        GPS
-                      </span>
-                      <span className="font-mono font-semibold text-xs text-[var(--ink)] tabular-nums">
-                        {formatDistance(item.distance_meters)}
-                      </span>
-                    </div>
-                    <div className="bg-[var(--surface)] border-2 border-[var(--edge)] rounded-lg p-2">
-                      <span className="block font-mono text-[10px] uppercase text-[var(--soft)]">
-                        Telat
-                      </span>
-                      <span className="font-mono font-semibold text-xs text-[var(--ink)] tabular-nums">
-                        {item.late_minutes}m
-                      </span>
+                    <div className="hlb-progress">
+                      <div style={{ width: `${scorePct}%` }} />
                     </div>
                   </div>
 
+                  {/* Metrics Row */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)] px-3.5 py-2.5">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
+                        Jarak GPS
+                      </span>
+                      <span className="font-mono font-bold text-xs text-[var(--ink)] tabular-nums mt-0.5 block">
+                        {formatDistance(item.distance_meters)}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)] px-3.5 py-2.5">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
+                        Keterlambatan
+                      </span>
+                      <span className="font-mono font-bold text-xs text-[var(--ink)] tabular-nums mt-0.5 block">
+                        {item.late_minutes} menit
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Button */}
+                <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] text-[var(--soft)] truncate">
+                    {item.decision_reason || 'Perlu tinjauan visual dosen'}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setSelectedAttendance(item)}
-                    className="hlb-btn-primary w-full text-xs font-mono uppercase tracking-wider py-2.5 cursor-pointer"
+                    className="hlb-btn-primary text-xs font-mono uppercase tracking-wider px-4 py-2 shrink-0 cursor-pointer"
                   >
-                    Periksa &amp; Verifikasi
+                    Periksa
                   </button>
                 </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal */}
       {selectedAttendance && (

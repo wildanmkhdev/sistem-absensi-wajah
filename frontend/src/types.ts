@@ -134,6 +134,8 @@ export interface PresensiResponse {
   note?: string;
   thresholds?: {
     face_match: number;
+    face_borderline_min?: number;
+    face_min_plausible?: number;
     on_time_max_minutes: number;
     late_max_minutes: number;
     radius_m: number;

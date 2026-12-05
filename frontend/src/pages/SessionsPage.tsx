@@ -9,11 +9,12 @@ import {
   PlusCircle,
   RefreshCw,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { createSession, fetchSessions } from '../api';
 import { DEFAULT_CLASSROOM } from '../config';
+import { BentoPulseBadge } from '../components/BentoPrimitives';
 import type { SessionCreateInput, SessionInfo } from '../types';
-import { IconClassroom, IconGpsRadar } from '../components/icons/FlaticonIcons';
 
 export const SessionsPage: React.FC = () => {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
@@ -122,44 +123,82 @@ export const SessionsPage: React.FC = () => {
     });
   };
 
+  const activeCount = sessions.filter((s) => s.is_open).length;
+  const closedCount = Math.max(0, sessions.length - activeCount);
+
   return (
-    <div className="max-w-5xl mx-auto space-y-5 font-sans">
-      {/* Page Header */}
-      <div className="hlb-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[var(--paper)] border-2 border-[var(--edge)] shadow-[3px_3px_0_var(--shadow)] flex items-center justify-center shrink-0">
-            <IconClassroom className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-display font-normal text-2xl sm:text-3xl leading-tight text-[var(--ink)]">
-              Manajemen Sesi Perkuliahan
+    <div className="max-w-6xl mx-auto space-y-5 font-sans">
+      {/* Bento Header & Active Summary Strip */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Hero Tile (.bento-dark, span 6) */}
+        <div className="bento-dark lg:col-span-6 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <span className="bento-eyebrow">MANAJEMEN SESI • GEOFENCE</span>
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-[1.15] mt-3">
+              Sesi Perkuliahan
             </h1>
-            <p className="text-sm text-[var(--soft)] mt-0.5">
-              Pengaturan ruang kelas, koordinat geofence, dan jendela waktu presensi.
+            <p className="text-sm text-[var(--soft)] mt-2 leading-relaxed">
+              Pengaturan ruang kelas, koordinat geofence GPS, dan jendela waktu presensi mahasiswa.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap pt-2 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => setShowCreateForm((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-[var(--bento-cyan)] text-[#0A0C0F] hover:opacity-90 active:scale-[0.98] transition cursor-pointer"
+            >
+              {showCreateForm ? (
+                <X className="w-3.5 h-3.5" />
+              ) : (
+                <PlusCircle className="w-3.5 h-3.5" />
+              )}
+              <span>{showCreateForm ? 'Tutup Formulir' : 'Buka Sesi Kuliah'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void loadSessionsList()}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider border border-white/25 text-[var(--ink)] hover:bg-white/10 transition cursor-pointer disabled:opacity-50"
+              title="Segarkan data"
+              aria-label="Segarkan data"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>Segarkan</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Active Sessions Tile (.bento-yellow, span 3) */}
+        <div className="bento-yellow lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">SESI AKTIF</span>
+            <BentoPulseBadge size={34} active={activeCount > 0} />
+          </div>
+          <div>
+            <div className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-none tabular-nums">
+              {activeCount}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-2">
+              {activeCount > 0 ? 'Jendela presensi terbuka' : 'Belum ada kelas aktif'}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => void loadSessionsList()}
-            disabled={isLoading}
-            className="hlb-btn-secondary h-10 w-10 flex items-center justify-center cursor-pointer disabled:opacity-50"
-            title="Segarkan data"
-            aria-label="Segarkan data"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowCreateForm((prev) => !prev)}
-            className={`${
-              showCreateForm ? 'hlb-btn-secondary' : 'hlb-btn-primary'
-            } inline-flex items-center gap-1.5 text-xs uppercase tracking-wider h-10 px-4 cursor-pointer`}
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>{showCreateForm ? 'Tutup Formulir' : 'Buka Sesi Kuliah'}</span>
-          </button>
+
+        {/* Total / Closed Sessions Tile (.bento-sage, span 3) */}
+        <div className="bento-sage lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">TOTAL TERDAFTAR</span>
+            <Calendar className="w-4 h-4 text-[var(--ink)] opacity-75" />
+          </div>
+          <div>
+            <div className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-none tabular-nums text-[var(--ink)]">
+              {sessions.length}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-2 tabular-nums">
+              {closedCount} sesi telah selesai
+            </p>
+          </div>
         </div>
       </div>
 
@@ -167,39 +206,48 @@ export const SessionsPage: React.FC = () => {
         <div
           className={`hlb-alert ${
             feedback.type === 'success' ? 'success' : 'danger'
-          } flex items-center gap-2.5 p-4 text-sm font-medium text-[var(--ink)]`}
+          } flex items-center justify-between gap-3 p-4 text-sm font-medium text-[var(--ink)]`}
         >
-          {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[var(--green)] shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-[var(--red)] shrink-0" />
-          )}
-          <span>{feedback.message}</span>
+          <div className="flex items-center gap-2.5">
+            {feedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-[var(--green)] shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-[var(--red)] shrink-0" />
+            )}
+            <span>{feedback.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="hlb-btn-secondary text-[11px] font-mono uppercase tracking-wider px-3 py-1 cursor-pointer shrink-0"
+          >
+            Tutup
+          </button>
         </div>
       )}
 
-      {/* Form Pembuatan Sesi */}
+      {/* Form Pembuatan Sesi (.bento-card) */}
       {showCreateForm && (
-        <div className="hlb-panel p-5 sm:p-6 space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--edge)]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[var(--yellow)] border-2 border-[var(--on-yellow)] flex items-center justify-center shrink-0">
-                <IconGpsRadar className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-display font-normal text-xl text-[var(--ink)] leading-tight">
-                  Formulir Sesi Perkuliahan Baru
-                </h2>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--soft)]">
-                  Konfigurasi Ruang &amp; Geofence GPS
-                </p>
-              </div>
+        <div className="bento-card p-6 space-y-5">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--line)]">
+            <div>
+              <span className="bento-eyebrow">FORMULIR SESI BARU</span>
+              <h2 className="font-display font-bold text-xl text-[var(--ink)] tracking-tight mt-2">
+                Konfigurasi Ruang &amp; Geofence GPS
+              </h2>
             </div>
-            <span className="hlb-tag paper hidden sm:inline-flex">Sesi Baru</span>
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              aria-label="Tutup formulir"
+              className="hlb-theme-btn"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <form onSubmit={handleCreateSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--soft)] mb-1.5">
                   Kode Mata Kuliah
@@ -233,7 +281,7 @@ export const SessionsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--soft)] mb-1.5">
                   Ruang Kelas / Lokasi
@@ -267,7 +315,7 @@ export const SessionsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--soft)]">
@@ -311,7 +359,7 @@ export const SessionsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--soft)] mb-1.5">
                   Waktu Mulai Kuliah
@@ -343,7 +391,7 @@ export const SessionsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[var(--line)] flex items-center justify-end gap-2.5">
+            <div className="pt-4 border-t border-[var(--line)] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
@@ -363,85 +411,95 @@ export const SessionsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Sesi List Card */}
-      <div className="hlb-panel p-5 sm:p-6">
-        <div className="pb-3.5 mb-4 border-b-2 border-[var(--edge)] flex items-center justify-between gap-2">
+      {/* Sessions List Section */}
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
-            <Calendar className="w-5 h-5 text-[var(--ink)]" />
-            <h2 className="font-display font-normal text-xl text-[var(--ink)]">
-              Daftar Sesi Kuliah Terdaftar
+            <span className="bento-eyebrow">DAFTAR SESI</span>
+            <h2 className="font-display font-bold text-lg text-[var(--ink)] tracking-tight">
+              Sesi Kuliah Terdaftar
             </h2>
           </div>
-          <span className="hlb-tag paper font-mono tabular-nums">
+          <span className="font-mono text-xs text-[var(--soft)] tabular-nums">
             {sessions.length} Sesi
           </span>
         </div>
 
         {isLoading ? (
-          <div className="py-12 flex flex-col items-center justify-center text-[var(--soft)] gap-2">
+          <div className="bento-card py-14 flex flex-col items-center justify-center text-[var(--soft)] gap-2.5">
             <RefreshCw className="w-6 h-6 animate-spin text-[var(--soft)]" />
             <span className="font-mono text-xs uppercase tracking-wider">
               Memuat data sesi perkuliahan...
             </span>
           </div>
         ) : sessions.length === 0 ? (
-          <div className="py-12 text-center space-y-1.5">
-            <p className="font-display font-normal text-xl text-[var(--ink)]">
+          <div className="bento-card py-14 px-6 text-center space-y-2">
+            <p className="font-display font-bold text-xl text-[var(--ink)] tracking-tight">
               Belum Ada Sesi Perkuliahan
             </p>
-            <p className="text-sm text-[var(--soft)]">
+            <p className="text-sm text-[var(--soft)] max-w-md mx-auto">
               Klik &quot;Buka Sesi Kuliah&quot; di atas untuk membuka jendela presensi baru.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {sessions.map((item) => (
               <div
                 key={item.id}
-                className={`hlb-tile p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  item.is_open ? 'bg-[var(--paper)]' : 'bg-[var(--surface)]'
-                }`}
+                className={`${
+                  item.is_open ? 'bento-sage' : 'bento-card'
+                } p-5 flex flex-col justify-between gap-4`}
               >
-                <div className="space-y-2 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-[var(--ink)] text-sm sm:text-base">
-                      {item.course_name}
-                    </span>
-                    <span className="hlb-tag neutral font-mono">
-                      {item.course_code}
-                    </span>
-                    <span className={`hlb-tag ${item.is_open ? 'ok' : 'neutral'}`}>
-                      {item.is_open ? 'AKTIF' : 'TUTUP'}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="bento-eyebrow">
+                        {item.is_open ? 'AKTIF' : 'TUTUP'}
+                      </span>
+                      <span className="hlb-tag neutral font-mono">
+                        {item.course_code}
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-[var(--soft)] tabular-nums">
+                      ID #{item.id}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-x-3 gap-y-1.5 text-[var(--soft)] text-xs flex-wrap">
-                    <span className="inline-flex items-center gap-1">
+                  <h3 className="font-display font-bold text-lg text-[var(--ink)] tracking-tight leading-snug">
+                    {item.course_name}
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)] px-3 py-2 flex items-center gap-2 min-w-0">
                       <MapPin className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
-                      <span>{item.room_name || 'Ruang Kuliah'}</span>
-                    </span>
-                    <span className="text-[var(--muted)]">•</span>
-                    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
-                      <span>Radius ≤{item.radius_m}m</span>
-                    </span>
-                    <span className="text-[var(--muted)]">•</span>
-                    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                      <Clock className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
-                      <span>
-                        {formatDateTime(item.starts_at)} – {formatDateTime(item.ends_at)}
+                      <span className="truncate text-[var(--ink)] font-medium">
+                        {item.room_name || 'Ruang Kuliah'}
                       </span>
-                    </span>
+                    </div>
+                    <div className="rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)] px-3 py-2 flex items-center gap-2 font-mono tabular-nums">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
+                      <span className="text-[var(--ink)] font-semibold">
+                        Radius ≤{item.radius_m}m
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--line)]">
-                  <span className="font-mono text-xs font-semibold text-[var(--soft)] tabular-nums">
-                    ID #{item.id}
+                <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--soft)] tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
+                    <span>
+                      {formatDateTime(item.starts_at)} – {formatDateTime(item.ends_at)}
+                    </span>
                   </span>
-                  {item.is_open && item.seconds_until_close && (
+
+                  {item.is_open && item.seconds_until_close ? (
                     <span className="hlb-tag ok font-mono tabular-nums">
                       Tutup dlm {Math.round(item.seconds_until_close / 60)}m
+                    </span>
+                  ) : (
+                    <span className={`hlb-tag ${item.is_open ? 'ok' : 'neutral'}`}>
+                      {item.is_open ? 'Terbuka' : 'Selesai'}
                     </span>
                   )}
                 </div>

@@ -8,9 +8,9 @@ interface PresenSILogoProps {
 }
 
 /**
- * Bespoke PresenSI geometric brand mark ("Aperture Monogram" — Soft UINSU Sage-Mint Edition):
- * Hand-crafted editorial stamp combining a bold geometric "P" stem & counter,
- * diagonal optical viewfinder brackets, and a centered emerald presence dot.
+ * PresenSI Geometric Bento Monogram:
+ * Rounded jet-black square (#0E0F12) framed with an electric-cyan (#00D4FF)
+ * optical aperture ring and a precision geometric "P" stem & focus counter.
  */
 export const PresenSILogo: React.FC<PresenSILogoProps> = ({
   className = 'w-9 h-9',
@@ -29,44 +29,43 @@ export const PresenSILogo: React.FC<PresenSILogoProps> = ({
     aria-hidden={label ? undefined : true}
     focusable="false"
   >
-    {/* Tactile paper-craft offset shadow plate */}
-    <rect x="6" y="6" width="38" height="38" rx="10" fill="#1C2620" />
-    {/* Primary Soft UINSU Sage-Mint stamp body */}
+    {/* Jet-black rounded bento tile base */}
     <rect
-      x="4"
-      y="4"
-      width="38"
-      height="38"
-      rx="10"
-      fill="#86CFA2"
-      stroke="#1C2620"
-      strokeWidth="2.5"
+      x="2"
+      y="2"
+      width="44"
+      height="44"
+      rx="13"
+      fill="#0E0F12"
+      stroke="#2A2E38"
+      strokeWidth="1.25"
     />
-    {/* Subtle top-left & bottom-right optical viewfinder notches */}
-    <path
-      d="M10.5 15V11.5C10.5 10.95 10.95 10.5 11.5 10.5H15"
-      stroke="#1C2620"
-      strokeWidth="2.2"
+
+    {/* Electric cyan segmented optical aperture ring */}
+    <circle
+      cx="24"
+      cy="24"
+      r="16.5"
+      stroke="#00D4FF"
+      strokeWidth="1.75"
+      strokeDasharray="19 6.92"
       strokeLinecap="round"
     />
+
+    {/* Crisp geometric "P" monogram */}
     <path
-      d="M35.5 31V34.5C35.5 35.05 35.05 35.5 34.5 35.5H31"
-      stroke="#1C2620"
-      strokeWidth="2.2"
-      strokeLinecap="round"
+      d="M17.5 33.5V14.5H25.7C29.35 14.5 32.25 17.18 32.25 20.5C32.25 23.82 29.35 26.5 25.7 26.5H21.9V33.5H17.5Z"
+      fill="#F6F7F9"
     />
-    {/* Architectural "P" monogram constructed from crisp geometric primitives */}
+
+    {/* Inner geometric counter */}
     <path
-      d="M17.5 34V14H26C30.1421 14 33.5 17.134 33.5 21C33.5 24.866 30.1421 28 26 28H22.5V34H17.5Z"
-      fill="#1C2620"
+      d="M21.9 18.2H25.35C26.92 18.2 28.15 19.22 28.15 20.5C28.15 21.78 26.92 22.8 25.35 22.8H21.9V18.2Z"
+      fill="#0E0F12"
     />
-    {/* Inner counter cutout in warm cream paper */}
-    <path
-      d="M22.5 18.2H25.7C27.5225 18.2 29 19.4536 29 21C29 22.5464 27.5225 23.8 25.7 23.8H22.5V18.2Z"
-      fill="#FBF8F1"
-    />
-    {/* Presence / Verified UINSU emerald aperture dot */}
-    <circle cx="25.6" cy="21" r="1.95" fill="#1E7F54" />
+
+    {/* Optical focal point inside counter */}
+    <circle cx="25.2" cy="20.5" r="1.7" fill="#00D4FF" />
   </svg>
 );
 

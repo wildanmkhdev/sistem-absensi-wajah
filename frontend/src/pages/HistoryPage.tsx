@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { History, RefreshCw, Search } from 'lucide-react';
 import { fetchAttendances } from '../api';
+import { BentoDonut } from '../components/BentoPrimitives';
 import type { AttendanceRecord, AttendanceStatus } from '../types';
 import type { Role } from '../auth';
-import { IconVerifiedCheck } from '../components/icons/FlaticonIcons';
 import { formatDistance } from '../utils/geo';
 
 interface HistoryPageProps {
@@ -23,7 +23,7 @@ const formatTime = (timestamp: string): string => {
 const STATUS_CONFIG: Record<AttendanceStatus, { tag: string; label: string }> = {
   HADIR: { tag: 'ok', label: 'Hadir' },
   TERLAMBAT: { tag: 'accent', label: 'Terlambat' },
-  PERLU_VERIFIKASI_DOSEN: { tag: 'paper', label: 'Oversight' },
+  PERLU_VERIFIKASI_DOSEN: { tag: 'cyan', label: 'Oversight' },
   TIDAK_SAH: { tag: 'warn', label: 'Ditolak' },
 };
 
@@ -77,42 +77,107 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
 
   const title = isLecturer ? 'Riwayat Presensi Kelas' : 'Riwayat Presensi Saya';
 
+  const totalCount = visibleList.length;
+  const hadirCount = visibleList.filter((item) => item.status === 'HADIR').length;
+  const hadirPct = totalCount > 0 ? Math.round((hadirCount / totalCount) * 100) : 0;
+  const lateOrReviewCount = visibleList.filter(
+    (item) => item.status === 'TERLAMBAT' || item.status === 'PERLU_VERIFIKASI_DOSEN'
+  ).length;
+  const rejectedCount = visibleList.filter((item) => item.status === 'TIDAK_SAH').length;
+
   return (
     <div className="space-y-5 max-w-6xl mx-auto font-sans">
-      {/* Header */}
-      <div className="hlb-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[var(--mint)] border-2 border-[var(--edge)] shadow-[3px_3px_0_var(--shadow)] flex items-center justify-center shrink-0">
-            <IconVerifiedCheck className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display font-normal text-2xl sm:text-3xl leading-tight text-[var(--ink)]">
-                {title}
-              </h1>
-              <span className="hlb-tag paper font-mono tabular-nums">
-                {filteredList.length} Rekaman
-              </span>
-            </div>
-            <p className="text-sm text-[var(--soft)] mt-0.5">
-              Audit log presensi biometrik wajah, jarak GPS geofence, dan keputusan verifikasi dosen.
-            </p>
-          </div>
+      {/* Compact Editorial Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+        <div>
+          <span className="bento-eyebrow">AUDIT LOG PRESENSI</span>
+          <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[var(--ink)] mt-2 leading-tight">
+            {title}
+          </h1>
+          <p className="text-sm text-[var(--soft)] mt-1">
+            Rekaman biometrik wajah, jarak GPS geofence, dan keputusan verifikasi dosen.
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={() => void loadData()}
           disabled={isLoading}
-          className="hlb-btn-secondary text-xs font-mono uppercase tracking-wider px-4 py-2.5 flex items-center gap-2 cursor-pointer self-start sm:self-center shrink-0 disabled:opacity-50"
+          className="hlb-btn-secondary text-xs font-mono uppercase tracking-wider px-4 py-2.5 flex items-center gap-2 cursor-pointer self-start sm:self-end shrink-0 disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span>Segarkan Log</span>
         </button>
       </div>
 
+      {/* Bento KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Total (.bento-yellow) */}
+        <div className="bento-yellow p-5 flex flex-col justify-between gap-3">
+          <span className="bento-eyebrow self-start">TOTAL LOG</span>
+          <div>
+            <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-none tabular-nums">
+              {totalCount}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
+              {filteredList.length} tampil saat ini
+            </p>
+          </div>
+        </div>
+
+        {/* Hadir + BentoDonut (.bento-sage) */}
+        <div className="bento-sage p-5 flex flex-col justify-between gap-3">
+          <span className="bento-eyebrow self-start">HADIR TEPAT</span>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-none tabular-nums text-[var(--ink)]">
+                {hadirCount}
+              </div>
+              <p className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
+                Tervalidasi sah
+              </p>
+            </div>
+            <BentoDonut
+              percent={hadirPct}
+              size={58}
+              strokeWidth={6}
+              accentColor="var(--bento-cyan)"
+              trackColor="var(--ink)"
+              label={`${hadirPct}%`}
+            />
+          </div>
+        </div>
+
+        {/* Terlambat / Review (.bento-lilac) */}
+        <div className="bento-lilac p-5 flex flex-col justify-between gap-3">
+          <span className="bento-eyebrow self-start">TELAT / REVIEW</span>
+          <div>
+            <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-none tabular-nums text-[var(--ink)]">
+              {lateOrReviewCount}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
+              Terlambat &amp; oversight
+            </p>
+          </div>
+        </div>
+
+        {/* Ditolak (.bento-dark) */}
+        <div className="bento-dark p-5 flex flex-col justify-between gap-3">
+          <span className="bento-eyebrow self-start">DITOLAK</span>
+          <div>
+            <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-none tabular-nums">
+              {rejectedCount}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
+              Status tidak sah
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Lecturer Filter Chips and Search Bar */}
       {isLecturer && (
-        <div className="hlb-panel p-4 space-y-3.5">
+        <div className="bento-card p-4 space-y-3.5">
           <div className="flex flex-wrap items-center gap-2">
             {FILTER_OPTIONS.map((opt) => {
               const isActive = statusFilter === opt.value;
@@ -121,9 +186,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                   key={opt.value}
                   type="button"
                   onClick={() => setStatusFilter(opt.value)}
-                  className={`hlb-chip text-[11px] font-mono uppercase tracking-wider px-3.5 py-1.5 cursor-pointer ${
-                    isActive ? 'hlb-chip-on' : ''
-                  }`}
+                  className={isActive ? 'hlb-chip-on' : 'hlb-chip'}
                 >
                   {opt.label}
                 </button>
@@ -145,7 +208,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
       )}
 
       {/* Content Table / Mobile Cards */}
-      <div className="hlb-panel overflow-hidden">
+      <div className="bento-card overflow-hidden">
         {isLoading ? (
           <div className="py-14 flex flex-col items-center justify-center text-[var(--soft)] gap-2.5">
             <RefreshCw className="w-6 h-6 animate-spin text-[var(--soft)]" />
@@ -154,11 +217,11 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
             </span>
           </div>
         ) : filteredList.length === 0 ? (
-          <div className="py-14 px-6 text-center space-y-2">
-            <div className="w-12 h-12 rounded-full bg-[var(--bg)] border-2 border-[var(--edge)] flex items-center justify-center mx-auto">
+          <div className="py-14 px-6 text-center space-y-2.5">
+            <div className="w-12 h-12 rounded-full bg-[var(--surface-alt)] border border-[var(--line)] flex items-center justify-center mx-auto">
               <History className="w-6 h-6 text-[var(--soft)]" />
             </div>
-            <p className="font-display font-normal text-2xl text-[var(--ink)]">
+            <p className="font-display font-bold text-xl text-[var(--ink)] tracking-tight">
               Tidak Ada Rekaman Ditemukan
             </p>
             <p className="text-sm text-[var(--soft)]">
@@ -174,13 +237,13 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
               <table className="hlb-table w-full text-left text-sm">
                 <thead>
                   <tr>
-                    <th className="px-5 py-3.5">Mahasiswa</th>
+                    <th className="px-6 py-3.5">Mahasiswa</th>
                     <th className="px-3 py-3.5 text-center">Waktu</th>
                     <th className="px-3 py-3.5 text-center">Skor Wajah</th>
                     <th className="px-3 py-3.5 text-center">Jarak GPS</th>
                     <th className="px-3 py-3.5 text-center">Telat</th>
                     <th className="px-3 py-3.5 text-center">Status</th>
-                    <th className="px-5 py-3.5">Catatan / Alasan</th>
+                    <th className="px-6 py-3.5">Catatan / Alasan</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -191,7 +254,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                     };
                     return (
                       <tr key={item.id}>
-                        <td className="px-5 py-3.5">
+                        <td className="px-6 py-3.5">
                           <div className="font-semibold text-[var(--ink)]">
                             {item.name || 'Mahasiswa'}
                           </div>
@@ -224,7 +287,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                           </span>
                         </td>
 
-                        <td className="px-5 py-3.5 max-w-xs text-[var(--soft)] text-xs">
+                        <td className="px-6 py-3.5 max-w-xs text-[var(--soft)] text-xs">
                           <div
                             className="line-clamp-2"
                             title={item.lecturer_note || item.decision_reason}
@@ -270,7 +333,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                     </div>
 
                     <div className="grid grid-cols-4 gap-1.5 text-center">
-                      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-lg p-1.5">
+                      <div className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-2">
                         <span className="block font-mono text-[9px] uppercase text-[var(--soft)]">
                           Waktu
                         </span>
@@ -278,7 +341,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                           {formatTime(item.timestamp)}
                         </span>
                       </div>
-                      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-lg p-1.5">
+                      <div className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-2">
                         <span className="block font-mono text-[9px] uppercase text-[var(--soft)]">
                           Wajah
                         </span>
@@ -286,7 +349,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                           {(item.similarity_score * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-lg p-1.5">
+                      <div className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-2">
                         <span className="block font-mono text-[9px] uppercase text-[var(--soft)]">
                           GPS
                         </span>
@@ -294,7 +357,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                           {formatDistance(item.distance_meters)}
                         </span>
                       </div>
-                      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-lg p-1.5">
+                      <div className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-2">
                         <span className="block font-mono text-[9px] uppercase text-[var(--soft)]">
                           Telat
                         </span>
@@ -305,7 +368,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ role, nim }) => {
                     </div>
 
                     {(item.lecturer_note || item.decision_reason) && (
-                      <div className="text-xs text-[var(--soft)] bg-[var(--bg)] border border-[var(--line)] rounded-lg p-2.5 leading-relaxed">
+                      <div className="text-xs text-[var(--soft)] bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-3 leading-relaxed">
                         {item.lecturer_note ? (
                           <span className="text-[var(--ink)] font-semibold">
                             [Dosen]: {item.lecturer_note}

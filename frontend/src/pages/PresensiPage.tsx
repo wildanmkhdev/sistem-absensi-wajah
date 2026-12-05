@@ -14,6 +14,7 @@ import { PresensiStatusCard } from '../components/PresensiStatusCard';
 import { CourseSelect } from '../components/CourseSelect';
 import { GpsMapCard } from '../components/GpsMapCard';
 import { AttendanceSuccessModal } from '../components/AttendanceSuccessModal';
+import { BentoStepBar } from '../components/BentoPrimitives';
 import { fetchActiveSessions, fetchAttendances, submitPresensi } from '../api';
 import { DEFAULT_CLASSROOM } from '../config';
 import { formatDistance } from '../utils/geo';
@@ -165,203 +166,271 @@ export const PresensiPage: React.FC<PresensiPageProps> = ({ student }) => {
 
   const recentRecords = records.slice(0, 3);
 
+  const hasSessionReady = selectedSessionId !== null;
+  const hasPhotoReady = Boolean(capturedImage);
+  const hasGpsReady = latitude !== null && longitude !== null;
+  const readinessSteps = [
+    { key: 'sesi', label: 'Sesi', ready: hasSessionReady },
+    { key: 'foto', label: 'Foto Wajah', ready: hasPhotoReady },
+    { key: 'gps', label: 'GPS', ready: hasGpsReady },
+  ];
+  const readyCount = readinessSteps.filter((step) => step.ready).length;
+
   return (
-    <div className="max-w-xl mx-auto space-y-5">
-      {/* Student Profile & KPI */}
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5">
+      {/* Top: Asymmetric 3-Tile Bento Status Strip */}
       <PresensiStatusCard student={student} records={records} />
 
-      {/* Sesi Perkuliahan Card */}
-      <div className="hlb-panel p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--edge)]">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--paper)] border-2 border-[var(--edge)] flex items-center justify-center text-[var(--ink)] shrink-0">
-              <IconClassroom className="w-4 h-4" />
-            </div>
-            <h3 className="font-display font-normal text-lg sm:text-xl text-[var(--ink)] leading-none">
-              Sesi Perkuliahan Aktif
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadSessions()}
-            disabled={isLoadingSessions}
-            className="hlb-chip font-mono text-[10px] uppercase tracking-wider px-3 py-1.5 flex items-center space-x-1.5 cursor-pointer"
-          >
-            <RefreshCw className={`w-3 h-3 ${isLoadingSessions ? 'animate-spin' : ''}`} />
-            <span>Segarkan</span>
-          </button>
-        </div>
-
-        {isLoadingSessions ? (
-          <div className="py-6 text-center font-mono text-xs text-[var(--soft)]">
-            Memeriksa jadwal sesi perkuliahan...
-          </div>
-        ) : activeSessions.length === 0 ? (
-          <div className="hlb-alert info p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start space-x-3">
-              <Info className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
-              <div>
-                <p className="font-sans font-semibold text-[var(--ink)]">
-                  Belum Ada Sesi Kuliah Terbuka
-                </p>
-                <p className="mt-0.5 font-sans text-[var(--soft)] text-xs leading-relaxed">
-                  Dosen belum membuka jendela presensi untuk hari ini. Silakan klik tombol di samping untuk memuat sesi otomatis.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => void loadSessions()}
-              disabled={isLoadingSessions}
-              className="hlb-btn-secondary font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 shrink-0 flex items-center justify-center space-x-1.5 cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />
-              <span>Muat Sesi</span>
-            </button>
-          </div>
-        ) : (
-          <CourseSelect
-            sessions={activeSessions}
-            selectedSessionId={selectedSessionId}
-            onSelectSession={(id) => setSelectedSessionId(id)}
-            records={records}
-          />
-        )}
-      </div>
-
-      {/* Kamera & Panduan Swafoto */}
-      <CameraCapture
-        onCapture={(image) => setCapturedImage(image)}
-        capturedImage={capturedImage}
-        onClearCapture={() => setCapturedImage(null)}
-        disabled={isSubmitting}
-        enableRealtimePreview
-      />
-
-      {/* GPS Geofence */}
-      <GpsMapCard
-        latitude={latitude}
-        longitude={longitude}
-        accuracy={accuracy}
-        target={targetLocation}
-        simulatedLateMinutes={simulatedLateMinutes}
-        onLateMinutesChange={(mins) => setSimulatedLateMinutes(mins)}
-        onGpsChange={(lat, lon, acc) => {
-          setLatitude(lat);
-          setLongitude(lon);
-          setAccuracy(acc);
-        }}
-      />
-
-      {alreadyAttendedThisSession && (
-        <div className="hlb-alert info p-3.5 text-xs flex items-start space-x-2.5">
-          <Info className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
-          <div>
-            <span className="font-sans font-semibold text-[var(--ink)] block">
-              Sesi Sudah Pernah Tercatat
-            </span>
-            <p className="mt-0.5 font-sans leading-relaxed text-[var(--soft)]">
-              Anda telah mengirim presensi untuk sesi ini. Mengirim ulang akan memperbarui status secara idempoten.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {errorMessage && (
-        <div className="hlb-alert danger p-3.5 text-xs flex items-start space-x-2.5">
-          <AlertCircle className="w-4 h-4 text-[var(--red)] shrink-0 mt-0.5" />
-          <div>
-            <span className="font-sans font-semibold text-[var(--ink)] block">Presensi Gagal</span>
-            <p className="mt-0.5 font-sans leading-relaxed text-[var(--ink)]">{errorMessage}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Primary Submit Button */}
-      <div className="space-y-2.5">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSubmitting || activeSessions.length === 0}
-          className={`w-full h-12 px-4 text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center space-x-2 ${
-            isSubmitting || activeSessions.length === 0
-              ? 'rounded-xl border-2 border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] font-mono cursor-not-allowed'
-              : 'hlb-btn-primary cursor-pointer'
-          }`}
-        >
-          <Send className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
-          <span>{isSubmitting ? 'Memproses Biometrik...' : 'Kirim Presensi Wajah & GPS'}</span>
-        </button>
-
-        {activeSessions.length === 0 && (
-          <p className="hlb-alert info p-3 font-sans text-xs text-[var(--soft)] text-center">
-            Tombol dinonaktifkan karena belum ada sesi perkuliahan aktif. Klik &quot;Segarkan&quot; atau &quot;Muat Sesi&quot; di atas untuk mengaktifkan sesi.
-          </p>
-        )}
-      </div>
-
-      {/* Riwayat Presensi Terakhir */}
-      <div className="hlb-panel p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between pb-2.5 border-b-2 border-[var(--edge)]">
-          <div className="flex items-center space-x-2">
-            <History className="w-4 h-4 text-[var(--ink)]" />
-            <h4 className="font-display font-normal text-lg text-[var(--ink)] leading-none">
-              Riwayat Terakhir Anda
-            </h4>
-          </div>
-          <span className="hlb-tag paper tabular-nums">
-            {records.length} Catatan
-          </span>
-        </div>
-
-        <div className="divide-y divide-[var(--line)]">
-          {isLoadingRecords ? (
-            <div className="text-center py-4 font-mono text-[var(--soft)] text-xs">
-              Memuat riwayat...
-            </div>
-          ) : recentRecords.length === 0 ? (
-            <div className="text-center py-4 font-sans text-[var(--soft)] text-xs">
-              Belum ada presensi tercatat.
-            </div>
-          ) : (
-            recentRecords.map((item) => (
-              <div
-                key={item.id}
-                className="py-3 flex items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0 pr-2">
-                  <span className="font-sans font-semibold text-[var(--ink)] block truncate">
-                    {item.course_name ? `${item.course_name} • ` : ''}
-                    {formatTimestamp(item.timestamp)}
-                  </span>
-                  <span className="text-[11px] text-[var(--soft)] font-mono mt-0.5 block tabular-nums">
-                    Skor {(item.similarity_score * 100).toFixed(1)}% • {formatDistance(item.distance_meters)}
-                    {item.late_minutes > 0 ? ` • +${item.late_minutes}m` : ''}
-                  </span>
+      {/* Middle: 12-Column Responsive Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left 7 Columns: Course Session Selector + Live Camera Capture */}
+        <div className="lg:col-span-7 space-y-4 min-w-0">
+          {/* Active Course Session Tile */}
+          <div className="bento-card p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <span className="bento-eyebrow">Sesi Aktif</span>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[var(--bento-sage)] flex items-center justify-center text-[var(--ink)] shrink-0">
+                    <IconClassroom className="w-4 h-4" />
+                  </div>
+                  <h2 className="font-display font-bold text-lg sm:text-xl text-[var(--ink)] leading-tight truncate">
+                    Sesi Perkuliahan Aktif
+                  </h2>
                 </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadSessions()}
+                disabled={isLoadingSessions}
+                className="hlb-chip shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />
+                <span>Segarkan</span>
+              </button>
+            </div>
 
-                <span
-                  className={`shrink-0 inline-flex items-center gap-1 ${
-                    item.status === 'HADIR'
-                      ? 'hlb-tag ok'
-                      : item.status === 'TERLAMBAT'
-                      ? 'hlb-tag accent'
-                      : item.status === 'PERLU_VERIFIKASI_DOSEN'
-                      ? 'hlb-tag paper'
-                      : 'hlb-tag warn'
+            {isLoadingSessions ? (
+              <div className="py-6 text-center font-mono text-xs text-[var(--soft)]">
+                Memeriksa jadwal sesi perkuliahan...
+              </div>
+            ) : activeSessions.length === 0 ? (
+              <div className="hlb-alert info p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <Info className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-sans font-semibold text-[var(--ink)]">
+                      Belum Ada Sesi Kuliah Terbuka
+                    </p>
+                    <p className="mt-0.5 font-sans text-[var(--soft)] text-xs leading-relaxed">
+                      Dosen belum membuka jendela presensi untuk hari ini. Klik tombol di samping untuk memuat sesi terbaru.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadSessions()}
+                  disabled={isLoadingSessions}
+                  className="hlb-btn-secondary font-mono text-[11px] uppercase tracking-wider px-4 py-2 shrink-0"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />
+                  <span>Muat Sesi</span>
+                </button>
+              </div>
+            ) : (
+              <CourseSelect
+                sessions={activeSessions}
+                selectedSessionId={selectedSessionId}
+                onSelectSession={(id) => setSelectedSessionId(id)}
+                records={records}
+              />
+            )}
+          </div>
+
+          {/* Live Camera Capture Tile */}
+          <CameraCapture
+            onCapture={(image) => setCapturedImage(image)}
+            capturedImage={capturedImage}
+            onClearCapture={() => setCapturedImage(null)}
+            disabled={isSubmitting}
+            enableRealtimePreview
+          />
+        </div>
+
+        {/* Right 5 Columns: Readiness & CTA + GPS Map + Recent History */}
+        <div className="lg:col-span-5 space-y-4 min-w-0">
+          {/* Verification Readiness Step Bar & Submit CTA Tile */}
+          <div className="bento-dark p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bento-eyebrow">Kesiapan Verifikasi</span>
+              <span className="font-mono text-[11px] font-semibold text-[var(--bento-cyan)] tabular-nums">
+                {readyCount}/3 Siap
+              </span>
+            </div>
+
+            <BentoStepBar
+              current={readyCount}
+              total={3}
+              label="Kelengkapan Data Presensi"
+            />
+
+            <div className="grid grid-cols-3 gap-2">
+              {readinessSteps.map((step) => (
+                <div
+                  key={step.key}
+                  className={`rounded-xl px-2.5 py-2 border text-center transition-colors ${
+                    step.ready
+                      ? 'bg-[var(--bento-cyan)]/15 border-[var(--bento-cyan)]/50 text-[#F6F7F9]'
+                      : 'bg-white/5 border-white/10 text-[var(--bento-dark-soft)]'
                   }`}
                 >
-                  {item.status === 'HADIR' && <CheckCircle2 className="w-3 h-3 shrink-0" />}
-                  {item.status === 'TERLAMBAT' && <Clock className="w-3 h-3 shrink-0" />}
-                  {item.status === 'PERLU_VERIFIKASI_DOSEN' && (
-                    <ShieldAlert className="w-3 h-3 shrink-0" />
-                  )}
-                  {item.status === 'TIDAK_SAH' && <AlertCircle className="w-3 h-3 shrink-0" />}
-                  <span>{STATUS_LABEL[item.status]}</span>
-                </span>
+                  <div className="flex items-center justify-center gap-1">
+                    <CheckCircle2
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        step.ready ? 'text-[var(--bento-cyan)]' : 'opacity-35'
+                      }`}
+                    />
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider truncate">
+                      {step.label}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {alreadyAttendedThisSession && (
+              <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-xs flex items-start gap-2.5">
+                <Info className="w-4 h-4 text-[var(--bento-cyan)] shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-sans font-semibold text-[#F6F7F9] block">
+                    Sesi Sudah Pernah Tercatat
+                  </span>
+                  <p className="mt-0.5 font-sans leading-relaxed text-[var(--bento-dark-soft)]">
+                    Anda telah mengirim presensi untuk sesi ini. Mengirim ulang akan memperbarui status secara idempoten.
+                  </p>
+                </div>
               </div>
-            ))
-          )}
+            )}
+
+            {errorMessage && (
+              <div className="rounded-2xl bg-[#3B1D20] border border-[#F87171]/60 p-3 text-xs flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-sans font-semibold text-[#F6F7F9] block">
+                    Presensi Gagal
+                  </span>
+                  <p className="mt-0.5 font-sans leading-relaxed text-[#FCA5A5]">
+                    {errorMessage}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting || activeSessions.length === 0}
+                className={`w-full h-12 px-5 rounded-full font-display font-bold text-xs sm:text-sm tracking-tight transition-all flex items-center justify-center gap-2 ${
+                  isSubmitting || activeSessions.length === 0
+                    ? 'bg-white/10 text-white/40 border border-white/15 cursor-not-allowed'
+                    : 'bg-[var(--bento-cyan)] text-[#0A0C0F] hover:opacity-90 active:scale-[0.985] cursor-pointer'
+                }`}
+              >
+                <Send className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
+                <span>{isSubmitting ? 'Memproses Biometrik...' : 'Kirim Presensi Wajah & GPS'}</span>
+              </button>
+
+              {activeSessions.length === 0 && (
+                <p className="font-sans text-[11px] text-[var(--bento-dark-soft)] text-center leading-relaxed">
+                  Tombol aktif setelah sesi perkuliahan dibuka. Klik &quot;Segarkan&quot; di panel kiri.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* GPS Location Tile */}
+          <GpsMapCard
+            latitude={latitude}
+            longitude={longitude}
+            accuracy={accuracy}
+            target={targetLocation}
+            simulatedLateMinutes={simulatedLateMinutes}
+            onLateMinutesChange={(mins) => setSimulatedLateMinutes(mins)}
+            onGpsChange={(lat, lon, acc) => {
+              setLatitude(lat);
+              setLongitude(lon);
+              setAccuracy(acc);
+            }}
+          />
+
+          {/* Recent Attendance Tile */}
+          <div className="bento-lilac p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="space-y-1">
+                <span className="bento-eyebrow">Riwayat Terbaru</span>
+                <div className="flex items-center gap-2">
+                  <History className="w-4 h-4 text-[var(--ink)]" />
+                  <h3 className="font-display font-bold text-lg text-[var(--ink)] leading-none">
+                    Riwayat Terakhir Anda
+                  </h3>
+                </div>
+              </div>
+              <span className="hlb-tag dark tabular-nums">
+                {records.length} Catatan
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {isLoadingRecords ? (
+                <div className="rounded-2xl bg-[var(--surface)]/75 py-5 text-center font-mono text-[var(--soft)] text-xs">
+                  Memuat riwayat presensi...
+                </div>
+              ) : recentRecords.length === 0 ? (
+                <div className="rounded-2xl bg-[var(--surface)]/75 py-5 px-4 text-center font-sans text-[var(--soft)] text-xs">
+                  Belum ada presensi tercatat. Pilih sesi aktif lalu kirim swafoto dan GPS untuk memulai.
+                </div>
+              ) : (
+                recentRecords.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl bg-[var(--surface)] border border-[var(--edge)]/20 px-3.5 py-3 flex items-center justify-between gap-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-sans font-semibold text-[var(--ink)] block truncate">
+                        {item.course_name ? `${item.course_name} • ` : ''}
+                        {formatTimestamp(item.timestamp)}
+                      </span>
+                      <span className="text-[11px] text-[var(--soft)] font-mono mt-0.5 block tabular-nums">
+                        Skor {(item.similarity_score * 100).toFixed(1)}% • {formatDistance(item.distance_meters)}
+                        {item.late_minutes > 0 ? ` • +${item.late_minutes}m` : ''}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 ${
+                        item.status === 'HADIR'
+                          ? 'hlb-tag ok'
+                          : item.status === 'TERLAMBAT'
+                          ? 'hlb-tag accent'
+                          : item.status === 'PERLU_VERIFIKASI_DOSEN'
+                          ? 'hlb-tag paper'
+                          : 'hlb-tag warn'
+                      }`}
+                    >
+                      {item.status === 'HADIR' && <CheckCircle2 className="w-3 h-3 shrink-0" />}
+                      {item.status === 'TERLAMBAT' && <Clock className="w-3 h-3 shrink-0" />}
+                      {item.status === 'PERLU_VERIFIKASI_DOSEN' && (
+                        <ShieldAlert className="w-3 h-3 shrink-0" />
+                      )}
+                      {item.status === 'TIDAK_SAH' && <AlertCircle className="w-3 h-3 shrink-0" />}
+                      <span>{STATUS_LABEL[item.status]}</span>
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

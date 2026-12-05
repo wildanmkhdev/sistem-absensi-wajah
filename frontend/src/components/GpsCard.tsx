@@ -132,20 +132,23 @@ export const GpsCard: React.FC<GpsCardProps> = ({
   }
 
   return (
-    <div className="hlb-panel p-5 space-y-4">
+    <div className="bento-card p-5 space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[var(--edge)]">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--paper)] border-2 border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)] flex items-center justify-center text-[var(--ink)] shrink-0">
-            <MapPin className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="font-display font-normal text-xl text-[var(--ink)] leading-tight">
-              Geolokasi &amp; Waktu Presensi
-            </h3>
-            <p className="font-sans text-xs text-[var(--soft)]">
-              Verifikasi Radius Presensi Haversine (Maks 50m)
-            </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[var(--line)]">
+        <div className="space-y-1">
+          <span className="bento-eyebrow">Geolokasi &amp; Waktu</span>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--bento-sage)] flex items-center justify-center text-[var(--ink)] shrink-0">
+              <MapPin className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg sm:text-xl text-[var(--ink)] leading-tight">
+                Geolokasi &amp; Waktu Presensi
+              </h3>
+              <p className="font-sans text-xs text-[var(--soft)]">
+                Verifikasi Radius Presensi Haversine (Maks 50m)
+              </p>
+            </div>
           </div>
         </div>
 
@@ -153,7 +156,7 @@ export const GpsCard: React.FC<GpsCardProps> = ({
           type="button"
           onClick={handleGetRealLocation}
           disabled={isLocating}
-          className={`flex items-center space-x-1.5 text-xs uppercase tracking-wider px-3.5 py-2 cursor-pointer shrink-0 ${
+          className={`text-xs uppercase tracking-wider px-4 py-2 shrink-0 ${
             useRealGps ? 'hlb-btn-primary' : 'hlb-btn-secondary'
           }`}
           title="Ambil koordinat GPS asli dari sensor perangkat Anda"
@@ -171,10 +174,10 @@ export const GpsCard: React.FC<GpsCardProps> = ({
 
       {/* Target Classroom & Distance Monitor */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="hlb-tile p-3.5 bg-[var(--bg)] space-y-1">
+        <div className="rounded-2xl p-4 bg-[var(--surface-alt)] border border-[var(--line)] space-y-1">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] flex items-center justify-between">
             <span>Titik Acuan Kelas</span>
-            <Radio className="w-3.5 h-3.5 text-[var(--green)] animate-pulse" />
+            <Radio className="w-3.5 h-3.5 text-[var(--green)]" />
           </div>
           <div className="font-sans text-sm font-semibold text-[var(--ink)] truncate">
             {DEFAULT_CLASSROOM.name}
@@ -184,12 +187,12 @@ export const GpsCard: React.FC<GpsCardProps> = ({
           </div>
         </div>
 
-        <div className="hlb-tile p-3.5 bg-[var(--bg)] flex flex-col justify-between gap-1.5">
+        <div className="rounded-2xl p-4 bg-[var(--surface-alt)] border border-[var(--line)] flex flex-col justify-between gap-1.5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] flex items-center justify-between gap-2">
             <span>Jarak ke Kelas</span>
             <span className={distanceBadge.tagClass}>{distanceBadge.label}</span>
           </div>
-          <div className="font-display font-normal text-3xl text-[var(--ink)] leading-none tabular-nums">
+          <div className="font-display font-extrabold text-3xl text-[var(--ink)] leading-none tabular-nums">
             {currentDistance}{' '}
             <span className="text-xs text-[var(--soft)] font-mono uppercase">meter</span>
           </div>
@@ -202,7 +205,7 @@ export const GpsCard: React.FC<GpsCardProps> = ({
       {/* Quick Simulation Presets (M1-M6 from Modul 13 Panduan) */}
       <div className="pt-2 border-t border-[var(--line)]">
         <div className="flex items-center justify-between mb-2.5">
-          <span className="font-mono text-[11px] font-semibold text-[var(--ink)] uppercase tracking-wider">
+          <span className="font-mono text-[10.5px] font-semibold text-[var(--ink)] uppercase tracking-wider">
             Uji Simulasi Kasus Modul 13 (M1 - M6)
           </span>
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
@@ -225,10 +228,10 @@ export const GpsCard: React.FC<GpsCardProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => selectPresetCase(item.id as SimulatedCaseId)}
-                className={`p-2.5 rounded-xl text-left border-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-2xl text-left border-[1.25px] transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                    ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
@@ -247,7 +250,7 @@ export const GpsCard: React.FC<GpsCardProps> = ({
                 </div>
                 <div
                   className={`text-[10px] font-mono mt-1 line-clamp-1 ${
-                    isSelected ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                    isSelected ? 'opacity-75' : 'text-[var(--soft)]'
                   }`}
                 >
                   {item.desc}
@@ -259,9 +262,9 @@ export const GpsCard: React.FC<GpsCardProps> = ({
       </div>
 
       {/* Slider Keterlambatan Waktu */}
-      <div className="p-3.5 rounded-xl bg-[var(--bg)] border-2 border-[var(--edge)] space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="flex items-center space-x-1.5 font-sans font-semibold text-[var(--ink)]">
+      <div className="p-4 rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)] space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
+          <span className="flex items-center gap-1.5 font-sans font-semibold text-[var(--ink)]">
             <Clock className="w-3.5 h-3.5 text-[var(--soft)]" />
             <span>Waktu Keterlambatan Mahasiswa:</span>
           </span>
@@ -279,7 +282,7 @@ export const GpsCard: React.FC<GpsCardProps> = ({
             onSelectCase('CUSTOM');
             onLateMinutesChange(parseInt(e.target.value, 10));
           }}
-          className="w-full h-2 bg-[var(--surface)] border border-[var(--edge)] rounded-full appearance-none cursor-pointer accent-[var(--ink)]"
+          className="w-full h-2 bg-[var(--surface)] border border-[var(--line)] rounded-full appearance-none cursor-pointer accent-[var(--ink)]"
         />
         <div className="flex justify-between text-[10px] text-[var(--soft)] font-mono">
           <span>0m (Tepat)</span>
@@ -290,7 +293,7 @@ export const GpsCard: React.FC<GpsCardProps> = ({
       </div>
 
       {/* UU PDP Protection Hint */}
-      <div className="hlb-alert info p-3 flex items-start space-x-2.5 text-xs">
+      <div className="hlb-alert info p-3.5 flex items-start gap-2.5 text-xs">
         <ShieldAlert className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
         <div className="font-sans leading-relaxed text-[var(--soft)]">
           <span className="font-semibold text-[var(--ink)]">Perlindungan Mahasiswa (UU PDP No. 27/2022): </span>

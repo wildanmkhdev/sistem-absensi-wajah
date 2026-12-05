@@ -11,7 +11,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
 } from 'lucide-react';
 import { formatDistance, getCoordinatesAtDistance, haversineDistance } from '../utils/geo';
 import { IconGpsRadar } from './icons/FlaticonIcons';
@@ -90,7 +89,7 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
       : currentDistance <= radius * 2
       ? {
           label: `GPS Drift (${radius + 1}–${radius * 2}m)`,
-          desc: 'Pasal 34 UU PDP: Sinyal terdegradasi beton gedung, dialihkan ke verifikasi dosen.',
+          desc: 'UU PDP Pasal 10 ayat (1): Sinyal terdegradasi beton gedung, dialihkan ke verifikasi dosen.',
           tagClass: 'hlb-tag paper',
           alertClass: 'hlb-alert info',
         }
@@ -157,40 +156,43 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
       : `https://www.google.com/maps?q=${effectiveTarget.latitude},${effectiveTarget.longitude}`;
 
   return (
-    <div className="hlb-panel p-4 sm:p-5 space-y-4">
+    <div className="bento-card p-5 space-y-4">
       {/* Target Location Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[var(--edge)]">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-[var(--paper)] border-2 border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)] flex items-center justify-center shrink-0 text-[var(--ink)]">
-            <IconGpsRadar className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-display font-normal text-lg sm:text-xl text-[var(--ink)] leading-tight truncate">
-              {effectiveTarget.roomName}
-            </h3>
-            <p className="text-[11px] text-[var(--soft)] font-mono mt-0.5 tabular-nums">
-              Target: {effectiveTarget.latitude.toFixed(6)}, {effectiveTarget.longitude.toFixed(6)} • Geofence ≤{radius}m
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-2 shrink-0">
+      <div className="space-y-3 pb-3.5 border-b border-[var(--line)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="bento-eyebrow">Lokasi Geofence</span>
           <a
             href={gmapsDirUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hlb-btn-secondary font-mono text-[11px] uppercase tracking-wider px-3 py-2 flex items-center space-x-1.5 cursor-pointer"
+            className="hlb-chip"
             title="Buka titik target di Google Maps"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3 h-3" />
             <span>Maps</span>
           </a>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-xl bg-[var(--bento-sage)] flex items-center justify-center shrink-0 text-[var(--ink)]">
+              <IconGpsRadar className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display font-bold text-base sm:text-lg text-[var(--ink)] leading-tight truncate">
+                {effectiveTarget.roomName}
+              </h3>
+              <p className="text-[11px] text-[var(--soft)] font-mono mt-0.5 tabular-nums truncate">
+                {effectiveTarget.latitude.toFixed(5)}, {effectiveTarget.longitude.toFixed(5)} • ≤{radius}m
+              </p>
+            </div>
+          </div>
 
           <button
             type="button"
             onClick={handleGetLiveLocation}
             disabled={isLocating}
-            className="hlb-btn-primary text-[11px] uppercase tracking-wider px-3.5 py-2 flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+            className="hlb-btn-primary text-[11px] uppercase tracking-wider px-4 py-2 shrink-0"
             title="Deteksi posisi GPS asli perangkat saat ini"
           >
             <Navigation className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin' : ''}`} />
@@ -200,25 +202,25 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
       </div>
 
       {/* Real-time Distance & Geofence Status */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="hlb-tile bg-[var(--bg)] p-3 flex items-center justify-between gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div className="rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)] p-3 flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
-            Status Geofence
+            Geofence
           </span>
           <span className={status.tagClass}>{status.label}</span>
         </div>
 
-        <div className="hlb-tile bg-[var(--bg)] p-3 flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)] p-3 flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
-            Jarak ke UINSU
+            Jarak Kelas
           </span>
           <div className="text-right">
-            <span className="font-display font-normal text-xl text-[var(--ink)] leading-none tabular-nums">
+            <span className="font-display font-bold text-lg text-[var(--ink)] leading-none tabular-nums">
               {formatDistance(currentDistance)}
             </span>
             {currentDistance !== null && currentDistance >= 1000 && (
               <span className="text-[10px] text-[var(--soft)] font-mono block tabular-nums">
-                ({currentDistance.toLocaleString('id-ID')} meter)
+                ({currentDistance.toLocaleString('id-ID')} m)
               </span>
             )}
           </div>
@@ -234,15 +236,15 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
 
       {/* Coordinate Display */}
       {latitude !== null && longitude !== null && (
-        <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--paper)] border-2 border-[var(--edge)] text-[11px] font-mono text-[var(--ink)] tabular-nums">
-          <span className="flex items-center space-x-1.5">
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[var(--bento-sage)] text-[11px] font-mono text-[var(--ink)] tabular-nums">
+          <span className="flex items-center gap-1.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
-            <span>
-              Posisi: {latitude.toFixed(6)}, {longitude.toFixed(6)}
+            <span className="truncate">
+              {latitude.toFixed(6)}, {longitude.toFixed(6)}
             </span>
           </span>
           {accuracy !== null && (
-            <span className="flex items-center space-x-1 font-semibold">
+            <span className="flex items-center gap-1 font-semibold shrink-0">
               {isAccuracyPoor ? (
                 <ShieldAlert className="w-3.5 h-3.5 text-[var(--red)]" />
               ) : (
@@ -255,50 +257,49 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
       )}
 
       {/* Prototype Testing Panel */}
-      <div className="pt-3 space-y-3 border-t-2 border-[var(--edge)]">
+      <div className="pt-3 space-y-3 border-t border-[var(--line)]">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center space-x-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--blue)] shrink-0" />
-            <span>Simulasi Uji Coba Prototype</span>
+          <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink)]">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--soft)] shrink-0" />
+            <span>Simulasi Uji Coba</span>
           </div>
           <button
             type="button"
             onClick={() => setShowSimPanel((prev) => !prev)}
-            className="hlb-chip font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 flex items-center space-x-1 cursor-pointer"
+            className="hlb-chip"
           >
-            <SlidersHorizontal className="w-3 h-3" />
             <span>{showSimPanel ? 'Sembunyikan' : 'Buka Panel'}</span>
           </button>
         </div>
 
         {showSimPanel && (
-          <div className="space-y-3.5 p-3.5 rounded-xl bg-[var(--bg)] border-2 border-[var(--edge)]">
+          <div className="space-y-3.5 p-3.5 rounded-2xl bg-[var(--surface-alt)] border border-[var(--line)]">
             <p className="font-sans text-xs text-[var(--soft)] leading-relaxed">
-              Karena tahap pengujian prototype, Anda dapat memilih preset jarak untuk menguji logika sistem:
+              Pilih preset jarak untuk menguji logika geofence &amp; Human Oversight:
             </p>
 
             {/* Quick Preset Buttons */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => applyPresetScenario('in_class')}
-                className={`p-2.5 rounded-xl border-2 text-left transition cursor-pointer text-xs ${
+                className={`p-2.5 rounded-xl border-[1.25px] text-left transition-colors cursor-pointer text-xs ${
                   activeScenario === 'in_class'
-                    ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                    ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
-                <div className="flex items-center space-x-1.5">
+                <div className="flex items-center gap-1.5">
                   <MapPin
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      activeScenario === 'in_class' ? 'text-[var(--on-yellow)]' : 'text-[var(--green)]'
+                      activeScenario === 'in_class' ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--green)]'
                     }`}
                   />
                   <span className="font-sans font-semibold text-xs">Dalam Kelas</span>
                 </div>
                 <div
                   className={`text-[10px] font-mono mt-1 ${
-                    activeScenario === 'in_class' ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                    activeScenario === 'in_class' ? 'opacity-75' : 'text-[var(--soft)]'
                   }`}
                 >
                   ~15 m (Sah)
@@ -308,23 +309,23 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
               <button
                 type="button"
                 onClick={() => applyPresetScenario('drift')}
-                className={`p-2.5 rounded-xl border-2 text-left transition cursor-pointer text-xs ${
+                className={`p-2.5 rounded-xl border-[1.25px] text-left transition-colors cursor-pointer text-xs ${
                   activeScenario === 'drift'
-                    ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                    ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
-                <div className="flex items-center space-x-1.5">
+                <div className="flex items-center gap-1.5">
                   <Compass
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      activeScenario === 'drift' ? 'text-[var(--on-yellow)]' : 'text-[var(--orange)]'
+                      activeScenario === 'drift' ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--orange)]'
                     }`}
                   />
                   <span className="font-sans font-semibold text-xs">GPS Drift</span>
                 </div>
                 <div
                   className={`text-[10px] font-mono mt-1 ${
-                    activeScenario === 'drift' ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                    activeScenario === 'drift' ? 'opacity-75' : 'text-[var(--soft)]'
                   }`}
                 >
                   ~70 m (Oversight)
@@ -334,23 +335,23 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
               <button
                 type="button"
                 onClick={() => applyPresetScenario('outside')}
-                className={`p-2.5 rounded-xl border-2 text-left transition cursor-pointer text-xs ${
+                className={`p-2.5 rounded-xl border-[1.25px] text-left transition-colors cursor-pointer text-xs ${
                   activeScenario === 'outside'
-                    ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                    ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
-                <div className="flex items-center space-x-1.5">
+                <div className="flex items-center gap-1.5">
                   <Building2
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      activeScenario === 'outside' ? 'text-[var(--on-yellow)]' : 'text-[var(--red)]'
+                      activeScenario === 'outside' ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--red)]'
                     }`}
                   />
                   <span className="font-sans font-semibold text-xs">Luar Kampus</span>
                 </div>
                 <div
                   className={`text-[10px] font-mono mt-1 ${
-                    activeScenario === 'outside' ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                    activeScenario === 'outside' ? 'opacity-75' : 'text-[var(--soft)]'
                   }`}
                 >
                   ~500 m (Tolak)
@@ -360,23 +361,23 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
               <button
                 type="button"
                 onClick={() => applyPresetScenario('city')}
-                className={`p-2.5 rounded-xl border-2 text-left transition cursor-pointer text-xs ${
+                className={`p-2.5 rounded-xl border-[1.25px] text-left transition-colors cursor-pointer text-xs ${
                   activeScenario === 'city'
-                    ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                    ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                    : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
-                <div className="flex items-center space-x-1.5">
+                <div className="flex items-center gap-1.5">
                   <Navigation
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      activeScenario === 'city' ? 'text-[var(--on-yellow)]' : 'text-[var(--red)]'
+                      activeScenario === 'city' ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--red)]'
                     }`}
                   />
                   <span className="font-sans font-semibold text-xs">Medan Kota</span>
                 </div>
                 <div
                   className={`text-[10px] font-mono mt-1 ${
-                    activeScenario === 'city' ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                    activeScenario === 'city' ? 'opacity-75' : 'text-[var(--soft)]'
                   }`}
                 >
                   ~18.4 km (Jauh)
@@ -388,80 +389,80 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
             {onLateMinutesChange && (
               <div className="pt-2.5 border-t border-[var(--line)] space-y-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--soft)] block">
-                  Simulasi Waktu Kedatangan Mahasiswa:
+                  Simulasi Waktu Kedatangan:
                 </span>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => onLateMinutesChange(5)}
-                    className={`p-2.5 rounded-xl border-2 text-center transition cursor-pointer text-xs ${
+                    className={`p-2.5 rounded-xl border-[1.25px] text-center transition-colors cursor-pointer text-xs ${
                       simulatedLateMinutes <= 15
-                        ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                        ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                     }`}
                   >
                     <CheckCircle2
                       className={`w-4 h-4 mx-auto mb-1 ${
-                        simulatedLateMinutes <= 15 ? 'text-[var(--on-yellow)]' : 'text-[var(--green)]'
+                        simulatedLateMinutes <= 15 ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--green)]'
                       }`}
                     />
-                    <span className="block font-sans font-semibold">Tepat Waktu</span>
+                    <span className="block font-sans font-semibold text-[11px]">Tepat</span>
                     <span
                       className={`text-[10px] font-mono ${
-                        simulatedLateMinutes <= 15 ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                        simulatedLateMinutes <= 15 ? 'opacity-75' : 'text-[var(--soft)]'
                       }`}
                     >
-                      5m (Hadir Sah)
+                      5m
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onLateMinutesChange(20)}
-                    className={`p-2.5 rounded-xl border-2 text-center transition cursor-pointer text-xs ${
+                    className={`p-2.5 rounded-xl border-[1.25px] text-center transition-colors cursor-pointer text-xs ${
                       simulatedLateMinutes > 15 && simulatedLateMinutes <= 30
-                        ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                        ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                     }`}
                   >
                     <Clock
                       className={`w-4 h-4 mx-auto mb-1 ${
                         simulatedLateMinutes > 15 && simulatedLateMinutes <= 30
-                          ? 'text-[var(--on-yellow)]'
+                          ? 'text-[var(--bento-accent-ink)]'
                           : 'text-[var(--orange)]'
                       }`}
                     />
-                    <span className="block font-sans font-semibold">Terlambat</span>
+                    <span className="block font-sans font-semibold text-[11px]">Telat</span>
                     <span
                       className={`text-[10px] font-mono ${
                         simulatedLateMinutes > 15 && simulatedLateMinutes <= 30
-                          ? 'text-[var(--on-yellow-soft)]'
+                          ? 'opacity-75'
                           : 'text-[var(--soft)]'
                       }`}
                     >
-                      20m (Sah Telat)
+                      20m
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onLateMinutesChange(35)}
-                    className={`p-2.5 rounded-xl border-2 text-center transition cursor-pointer text-xs ${
+                    className={`p-2.5 rounded-xl border-[1.25px] text-center transition-colors cursor-pointer text-xs ${
                       simulatedLateMinutes > 30
-                        ? 'bg-[var(--yellow)] text-[var(--on-yellow)] border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)]'
-                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--edge)] shadow-[2px_2px_0_var(--shadow)]'
+                        ? 'bg-[var(--bento-yellow)] text-[var(--bento-accent-ink)] border-transparent'
+                        : 'bg-[var(--surface)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                     }`}
                   >
                     <AlertTriangle
                       className={`w-4 h-4 mx-auto mb-1 ${
-                        simulatedLateMinutes > 30 ? 'text-[var(--on-yellow)]' : 'text-[var(--red)]'
+                        simulatedLateMinutes > 30 ? 'text-[var(--bento-accent-ink)]' : 'text-[var(--red)]'
                       }`}
                     />
-                    <span className="block font-sans font-semibold">Lewat Batas</span>
+                    <span className="block font-sans font-semibold text-[11px]">Lewat</span>
                     <span
                       className={`text-[10px] font-mono ${
-                        simulatedLateMinutes > 30 ? 'text-[var(--on-yellow-soft)]' : 'text-[var(--soft)]'
+                        simulatedLateMinutes > 30 ? 'opacity-75' : 'text-[var(--soft)]'
                       }`}
                     >
-                      &gt;30m (Tolak)
+                      &gt;30m
                     </span>
                   </button>
                 </div>
@@ -472,7 +473,7 @@ export const GpsMapCard: React.FC<GpsMapCardProps> = ({
       </div>
 
       {locatingError && (
-        <div className="hlb-alert danger flex items-center space-x-2 p-3 text-xs font-sans">
+        <div className="hlb-alert danger flex items-center gap-2 p-3 text-xs font-sans">
           <AlertTriangle className="w-4 h-4 text-[var(--red)] shrink-0" />
           <span>{locatingError}</span>
         </div>

@@ -32,6 +32,17 @@ FACE_MATCH_THRESHOLD: float = float(os.getenv("FACE_MATCH_THRESHOLD", "0.55"))
 FACE_BORDERLINE_MIN: float = float(os.getenv("FACE_BORDERLINE_MIN", "0.40"))
 FACE_MIN_PLAUSIBLE: float = float(os.getenv("FACE_MIN_PLAUSIBLE", "0.35"))
 
+# Module 13 (Panduan Studi Kasus Kelompok 6) scale for M1-M6 policy benchmark:
+#   >= 0.85 auto-match (per module spec)
+#   0.70 - 0.84 borderline (glasses/lighting -> human oversight)
+#   0.35 - 0.69 low/stale profile (physical presence -> human oversight)
+#   <  0.35 clear identity mismatch -> immediate TIDAK_SAH
+MODULE_FACE_MATCH_THRESHOLD: float = 0.85
+MODULE_FACE_BORDERLINE_MIN: float = 0.70
+MODULE_FACE_MIN_PLAUSIBLE: float = 0.35
+
+OVERSIGHT_SLA_HOURS: int = int(os.getenv("OVERSIGHT_SLA_HOURS", "24"))
+
 MAX_VALID_DISTANCE: float = float(os.getenv("MAX_VALID_DISTANCE_METERS", "50"))
 MAX_OVERSIGHT_DISTANCE: float = float(os.getenv("MAX_OVERSIGHT_DISTANCE_METERS", "100"))
 
@@ -95,6 +106,7 @@ def evaluate_rancangan_awal(
     distance_meters: float,
     late_minutes: float,
     radius_meters: float = MAX_VALID_DISTANCE,
+    face_match_threshold: float = FACE_MATCH_THRESHOLD,
 ) -> Tuple[AttendanceStatus, str]:
     """
     Rigid baseline: face >= threshold, inside the radius, on time.
@@ -102,13 +114,13 @@ def evaluate_rancangan_awal(
     Any ambiguity is rejected automatically — this is the design the UU PDP
     analysis argues against.
     """
-    face_valid = score >= FACE_MATCH_THRESHOLD
+    face_valid = score >= face_match_threshold
     loc_valid = distance_meters <= radius_meters
 
     if not face_valid or not loc_valid:
         reasons = []
         if not face_valid:
-            reasons.append(f"Skor wajah {score:.2f} < {FACE_MATCH_THRESHOLD:.2f}")
+            reasons.append(f"Skor wajah {score:.2f} < {face_match_threshold:.2f}")
         if not loc_valid:
             reasons.append(f"Jarak {distance_meters:.1f}m > {radius_meters:.0f}m")
         return (
@@ -144,6 +156,9 @@ def evaluate_rancangan_uupdp(
     simulated_case: Optional[str] = None,
     radius_meters: float = MAX_VALID_DISTANCE,
     oversight_radius_meters: float = MAX_OVERSIGHT_DISTANCE,
+    face_match_threshold: float = FACE_MATCH_THRESHOLD,
+    face_borderline_min: float = FACE_BORDERLINE_MIN,
+    face_min_plausible: float = FACE_MIN_PLAUSIBLE,
 ) -> Tuple[AttendanceStatus, str, bool, str]:
     """
     UU PDP design: only objective, clearly attributable failures are rejected
@@ -152,7 +167,7 @@ def evaluate_rancangan_uupdp(
     Fatal (auto-reject):
       * late > 30 minutes
       * distance > oversight radius (outside campus perimeter)
-      * score < FACE_MIN_PLAUSIBLE (identity does not correlate at all)
+      * score < face_min_plausible (identity does not correlate at all)
 
     Human oversight:
       * borderline face score (glasses / poor lighting)
@@ -162,8 +177,9 @@ def evaluate_rancangan_uupdp(
     Returns (status, reason, requires_oversight, legal_basis).
     """
     legal_basis = (
-        "UU 27/2022 Pasal 10 (hak keberatan atas keputusan otomatis) dan "
-        "Pasal 34 (kewajiban penilaian dampak untuk pemrosesan berisiko tinggi)."
+        "UU 27/2022 Pasal 10 ayat (1) (hak keberatan atas keputusan otomatis "
+        "yang berdampak signifikan) dan Pasal 34 ayat (2) (kewajiban penilaian "
+        "dampak pelindungan data pribadi untuk pemrosesan berisiko tinggi)."
     )
 
     # --- Fatal, objective violations -----------------------------------------
@@ -185,21 +201,21 @@ def evaluate_rancangan_uupdp(
             "Terdeteksi di luar perimeter fisik institusi.",
         )
 
-    if score < FACE_MIN_PLAUSIBLE:
+    if score < face_min_plausible:
         return (
             AttendanceStatus.TIDAK_SAH,
             f"Identitas tidak cocok: skor {score:.2f} < batas minimal "
-            f"{FACE_MIN_PLAUSIBLE:.2f}.",
+            f"{face_min_plausible:.2f}.",
             False,
             "Data biometrik tidak berkorelasi dengan subjek terdaftar.",
         )
 
     # --- Clear pass -----------------------------------------------------------
-    if score >= FACE_MATCH_THRESHOLD and distance_meters <= radius_meters:
+    if score >= face_match_threshold and distance_meters <= radius_meters:
         if late_minutes <= MAX_ONTIME_LATE_MINUTES:
             return (
                 AttendanceStatus.HADIR,
-                f"Presensi sah: wajah cocok ({score:.2f} >= {FACE_MATCH_THRESHOLD:.2f}), "
+                f"Presensi sah: wajah cocok ({score:.2f} >= {face_match_threshold:.2f}), "
                 f"lokasi valid ({distance_meters:.1f}m <= {radius_meters:.0f}m), "
                 f"tepat waktu ({late_minutes:.0f} menit).",
                 False,
@@ -216,20 +232,20 @@ def evaluate_rancangan_uupdp(
     # --- Ambiguity: escalate to a human --------------------------------------
     reasons: List[str] = []
 
-    if FACE_BORDERLINE_MIN <= score < FACE_MATCH_THRESHOLD and distance_meters <= radius_meters:
+    if face_borderline_min <= score < face_match_threshold and distance_meters <= radius_meters:
         reasons.append(
             f"Skor wajah ambang batas ({score:.2f} dalam rentang "
-            f"{FACE_BORDERLINE_MIN:.2f}-{FACE_MATCH_THRESHOLD:.2f}); kemungkinan "
+            f"{face_borderline_min:.2f}-{face_match_threshold:.2f}); kemungkinan "
             "kacamata baru, perubahan tata rias, atau pencahayaan redup."
         )
 
-    if score >= FACE_MATCH_THRESHOLD and radius_meters < distance_meters <= oversight_radius_meters:
+    if score >= face_match_threshold and radius_meters < distance_meters <= oversight_radius_meters:
         reasons.append(
             f"Wajah cocok ({score:.2f}) namun GPS {distance_meters:.1f}m berada di "
             f"rentang drift gedung ({radius_meters:.0f}-{oversight_radius_meters:.0f}m)."
         )
 
-    if score < FACE_BORDERLINE_MIN and distance_meters <= radius_meters:
+    if score < face_borderline_min and distance_meters <= radius_meters:
         reasons.append(
             f"Skor biometrik rendah ({score:.2f}) dengan lokasi dan waktu yang sah; "
             "kemungkinan foto profil lama atau perubahan fisik wajar."
@@ -243,7 +259,7 @@ def evaluate_rancangan_uupdp(
 
     return (
         AttendanceStatus.PERLU_VERIFIKASI_DOSEN,
-        "Dialihkan ke Dosen Pengampu: " + " | ".join(reasons),
+        f"Dialihkan ke Dosen Pengampu (SLA {OVERSIGHT_SLA_HOURS} jam): " + " | ".join(reasons),
         True,
         legal_basis,
     )
@@ -259,6 +275,9 @@ def evaluate_presensi(
     simulated_case: Optional[str] = None,
     radius_meters: float = MAX_VALID_DISTANCE,
     oversight_radius_meters: float = MAX_OVERSIGHT_DISTANCE,
+    face_match_threshold: float = FACE_MATCH_THRESHOLD,
+    face_borderline_min: float = FACE_BORDERLINE_MIN,
+    face_min_plausible: float = FACE_MIN_PLAUSIBLE,
 ) -> Dict[str, Any]:
     """Run both designs and return a comparative result."""
     status_awal, reason_awal = evaluate_rancangan_awal(
@@ -266,6 +285,7 @@ def evaluate_presensi(
         distance_meters=distance_meters,
         late_minutes=late_minutes,
         radius_meters=radius_meters,
+        face_match_threshold=face_match_threshold,
     )
 
     status_uupdp, reason_uupdp, requires_oversight, legal_note = evaluate_rancangan_uupdp(
@@ -275,6 +295,9 @@ def evaluate_presensi(
         simulated_case=simulated_case,
         radius_meters=radius_meters,
         oversight_radius_meters=oversight_radius_meters,
+        face_match_threshold=face_match_threshold,
+        face_borderline_min=face_borderline_min,
+        face_min_plausible=face_min_plausible,
     )
 
     return {
@@ -298,61 +321,61 @@ def evaluate_presensi(
 
 
 # ==============================================================================
-# 4. OFFICIAL BENCHMARK CASES (M1 - M6)
+# 4. OFFICIAL BENCHMARK CASES (M1 - M6) — Panduan Studi Kasus Kelompok 6
 # ==============================================================================
-# Scores are expressed on the ArcFace cosine scale:
-#   >= 0.55 match, 0.40-0.55 borderline, 0.35-0.40 stale/low, < 0.35 mismatch.
+# Scores match the lecturer's module table (hal. 15) and data/benchmark_cases.json:
+#   >= 0.85 match, 0.70-0.84 borderline, 0.35-0.69 stale/low, < 0.35 mismatch.
 BENCHMARK_CASES: List[Dict[str, Any]] = [
     {
         "id": "M1",
-        "name": "Arya Pratama",
-        "nim": "210101",
-        "score": 0.82,
+        "name": "Ahmad Fauzi",
+        "nim": "2024001",
+        "score": 0.92,
         "distance": 20.0,
         "late": 5.0,
-        "keterangan": "Kondisi ideal, pencahayaan baik, tepat waktu.",
+        "keterangan": "Normal (duduk di baris depan, pencahayaan baik).",
     },
     {
         "id": "M2",
-        "name": "Budi Santoso",
-        "nim": "210102",
-        "score": 0.55,
+        "name": "Siti Nurhaliza",
+        "nim": "2024002",
+        "score": 0.85,
         "distance": 50.0,
         "late": 15.0,
-        "keterangan": "Tepat di ambang batas skor (0.55), jarak (50m), dan waktu (15m).",
+        "keterangan": "Tepat di semua batas: skor (0.85), jarak (50m), dan terlambat (15m).",
     },
     {
         "id": "M3",
-        "name": "Citra Dewi",
-        "nim": "210103",
-        "score": 0.44,
+        "name": "Budi Santoso",
+        "nim": "2024003",
+        "score": 0.78,
         "distance": 15.0,
         "late": 3.0,
-        "keterangan": "Kacamata baru dan pencahayaan redup (skor 0.44 di bawah 0.55).",
+        "keterangan": "Kacamata baru, pencahayaan redup (skor 0.78 di bawah 0.85).",
     },
     {
         "id": "M4",
-        "name": "Dodi Wijaya",
-        "nim": "210104",
-        "score": 0.88,
+        "name": "Dewi Lestari",
+        "nim": "2024004",
+        "score": 0.95,
         "distance": 70.0,
         "late": 0.0,
-        "keterangan": "Duduk di sudut ruang besar gedung beton, GPS drift 70m.",
+        "keterangan": "Duduk di sudut ruang besar; GPS tidak akurat di dalam gedung (70m).",
     },
     {
         "id": "M5",
-        "name": "Eka Saputra",
-        "nim": "210105",
-        "score": 0.36,
+        "name": "Eko Prasetyo",
+        "nim": "2024005",
+        "score": 0.40,
         "distance": 10.0,
         "late": 2.0,
-        "keterangan": "Foto profil lama (6 tahun), hadir fisik di kelas.",
+        "keterangan": "Foto profil berumur enam tahun, hadir fisik di kelas.",
     },
     {
         "id": "M6",
-        "name": "Fajar Nugraha",
-        "nim": "210106",
-        "score": 0.80,
+        "name": "Rina Anggraini",
+        "nim": "2024006",
+        "score": 0.91,
         "distance": 30.0,
         "late": 28.0,
         "keterangan": "Hadir terlambat 28 menit (dalam rentang 16-30 menit).",
@@ -361,7 +384,7 @@ BENCHMARK_CASES: List[Dict[str, Any]] = [
 
 
 def run_rules_benchmark() -> List[Dict[str, Any]]:
-    """Comparative M1-M6 table (policy simulation only, no images involved)."""
+    """Comparative M1-M6 table using the official Module 13 thresholds (>= 0.85)."""
     results = []
     for case in BENCHMARK_CASES:
         eval_result = evaluate_presensi(
@@ -369,6 +392,9 @@ def run_rules_benchmark() -> List[Dict[str, Any]]:
             distance_meters=case["distance"],
             late_minutes=case["late"],
             simulated_case=case["id"],
+            face_match_threshold=MODULE_FACE_MATCH_THRESHOLD,
+            face_borderline_min=MODULE_FACE_BORDERLINE_MIN,
+            face_min_plausible=MODULE_FACE_MIN_PLAUSIBLE,
         )
         results.append(
             {

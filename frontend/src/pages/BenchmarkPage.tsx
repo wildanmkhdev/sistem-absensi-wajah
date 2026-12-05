@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Scale, X } from 'lucide-react';
+import { Play, RefreshCw, Scale, X } from 'lucide-react';
 import { fetchBenchmark, simulateCase } from '../api';
 import { BenchmarkDetailModal } from '../components/BenchmarkDetailModal';
+import {
+  BentoArrowButton,
+  BentoBarChart,
+  BentoDonut,
+} from '../components/BentoPrimitives';
 import type { BenchmarkCase, SimulatedPresensiResponse } from '../types';
-import { IconAcademicShield } from '../components/icons/FlaticonIcons';
 
 export const BenchmarkPage: React.FC = () => {
   const [benchmarkData, setBenchmarkData] = useState<BenchmarkCase[]>([]);
@@ -58,7 +62,7 @@ export const BenchmarkPage: React.FC = () => {
       return <span className="hlb-tag accent">Terlambat</span>;
     }
     if (status === 'PERLU_VERIFIKASI_DOSEN' || status === 'OVERSIGHT') {
-      return <span className="hlb-tag paper">Oversight</span>;
+      return <span className="hlb-tag cyan">Oversight</span>;
     }
     return <span className="hlb-tag warn">Ditolak</span>;
   };
@@ -82,118 +86,147 @@ export const BenchmarkPage: React.FC = () => {
         )
       : 0;
 
+  const barItems = benchmarkData.map((item) => {
+    const scorePct = toScorePercent(item.face_score);
+    const isOversightOrHigh =
+      item.requires_human_oversight ||
+      item.status_uupdp === 'PERLU_VERIFIKASI_DOSEN' ||
+      scorePct >= 85;
+    return {
+      label: item.case_id,
+      value: scorePct,
+      highlight: isOversightOrHigh,
+    };
+  });
+
   return (
     <div className="space-y-5 max-w-6xl mx-auto font-sans">
-      {/* Header */}
-      <div className="hlb-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[var(--yellow)] border-2 border-[var(--on-yellow)] shadow-[3px_3px_0_var(--shadow)] flex items-center justify-center shrink-0">
-            <IconAcademicShield className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display font-normal text-2xl sm:text-3xl leading-tight text-[var(--ink)]">
-                Matriks Kasus Pengujian <mark className="hlb-mark">M1–M6</mark>
-              </h1>
-              <span className="hlb-tag paper font-mono">Modul 13</span>
-            </div>
-            <p className="text-sm text-[var(--soft)] mt-0.5">
-              Komparasi aturan kaku (rigid) vs prinsip Human Oversight UU PDP No. 27/2022 Pasal 34.
+      {/* Top Asymmetric Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Hero Tile (.bento-dark, span 5) */}
+        <div className="bento-dark lg:col-span-5 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <span className="bento-eyebrow">MODUL 13 • UU PDP</span>
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-[1.15] mt-3">
+              Matriks Evaluasi M1–M6
+            </h1>
+            <p className="text-sm text-[var(--soft)] mt-2 leading-relaxed">
+              Komparasi aturan kaku vs prinsip Human Oversight UU PDP No. 27/2022 Pasal 10 ayat (1) &amp; Pasal 34 ayat (2).
             </p>
           </div>
-        </div>
 
-        <button
-          onClick={() => void loadBenchmark()}
-          disabled={isLoading}
-          className="hlb-btn-secondary text-xs font-mono uppercase tracking-wider px-4 py-2.5 flex items-center gap-2 cursor-pointer shrink-0 self-start sm:self-center disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>Segarkan Data</span>
-        </button>
-      </div>
-
-      {/* Top 4-Tile KPI Strip (Harness Leaderboard Aesthetic) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="hlb-tile-key p-4 flex flex-col justify-between">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--on-yellow-soft)]">
-            Total Kasus Uji
-          </span>
-          <div className="font-display font-normal text-3xl sm:text-4xl leading-none text-[var(--on-yellow)] mt-2 tabular-nums">
-            {totalCases || 6}
-          </div>
-          <span className="font-mono text-[11px] text-[var(--on-yellow-soft)] mt-1.5">
-            Skenario M1 s.d. M6
-          </span>
-        </div>
-
-        <div className="hlb-tile p-4 flex flex-col justify-between">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--soft)]">
-            Human Oversight
-          </span>
-          <div className="font-display font-normal text-3xl sm:text-4xl leading-none text-[var(--ink)] mt-2 tabular-nums">
-            {totalCases > 0 ? oversightCount : 3}
-          </div>
-          <span className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
-            UU PDP Ps. 34
-          </span>
-        </div>
-
-        <div className="hlb-tile p-4 flex flex-col justify-between">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--soft)]">
-            Keputusan Otomatis
-          </span>
-          <div className="font-display font-normal text-3xl sm:text-4xl leading-none text-[var(--ink)] mt-2 tabular-nums">
-            {totalCases > 0 ? autoCount : 3}
-          </div>
-          <span className="font-mono text-[11px] text-[var(--soft)] mt-1.5">
-            Validasi Langsung
-          </span>
-        </div>
-
-        <div className="hlb-tile p-4 flex flex-col justify-between">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--soft)]">
-            Rata-Rata Skor Wajah
-          </span>
-          <div className="font-display font-normal text-3xl sm:text-4xl leading-none text-[var(--ink)] mt-2 tabular-nums">
-            {totalCases > 0 ? `${avgScore}%` : '—'}
-          </div>
-          <div className="hlb-progress mt-2">
-            <div style={{ width: `${avgScore}%` }} />
+          <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-white/10">
+            <span className="font-mono text-[11px] text-[var(--soft)]">
+              Ambang M13 ≥0.85 • Live ≥0.55
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadBenchmark()}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-[var(--bento-cyan)] text-[#0A0C0F] hover:opacity-90 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>Segarkan</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* Ringkasan Banner */}
-      <div className="hlb-alert info p-4 text-sm text-[var(--ink)] flex items-start gap-3">
-        <span className="hlb-tag accent shrink-0 mt-0.5">Dry-Run</span>
-        <p className="leading-relaxed">
-          <strong className="font-semibold">3 dari 6</strong> kasus dialihkan ke verifikasi dosen;{' '}
-          <strong className="font-semibold">3 kasus</strong> diputuskan otomatis oleh sistem. Uji
-          coba dijalankan secara dry-run tanpa mengubah data presensi riil.
-        </p>
+        {/* Donut KPI Tile (.bento-yellow, span 3) */}
+        <div className="bento-yellow lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">AVG FACE SCORE</span>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 my-1">
+            <div>
+              <div className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-none tabular-nums">
+                {totalCases > 0 ? `${avgScore}%` : '—'}
+              </div>
+              <p className="font-mono text-[11px] text-[var(--soft)] mt-2">
+                {totalCases || 6} Skenario Uji
+              </p>
+            </div>
+            <BentoDonut
+              percent={avgScore}
+              size={74}
+              strokeWidth={7}
+              accentColor="#0E0F12"
+              trackColor="#0E0F12"
+              label={totalCases > 0 ? `${avgScore}%` : '—'}
+            />
+          </div>
+
+          <div className="text-[11px] font-mono text-[var(--soft)] pt-2 border-t border-black/15">
+            Dry-run tanpa mengubah presensi riil
+          </div>
+        </div>
+
+        {/* Bar Chart Tile (.bento-sage, span 4) */}
+        <div className="bento-sage lg:col-span-4 p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bento-eyebrow">SIMILARITY M1–M6</span>
+            <span className="font-mono text-xs font-bold tabular-nums text-[var(--ink)]">
+              {totalCases > 0 ? `${oversightCount}/${totalCases}` : '3/6'} Oversight
+            </span>
+          </div>
+
+          <div className="space-y-1.5">
+            {barItems.length > 0 ? (
+              <>
+                <BentoBarChart items={barItems} height={76} variant="outlined" />
+                <div className="flex items-center gap-1.5 w-full">
+                  {barItems.map((item) => (
+                    <span
+                      key={item.label}
+                      className="flex-1 text-center font-mono text-[10px] font-semibold text-[var(--soft)] tabular-nums"
+                    >
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="h-[94px] flex items-center justify-center font-mono text-xs text-[var(--soft)]">
+                {isLoading ? 'Memuat grafik skor...' : 'Belum ada data kasus'}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)] font-mono text-[11px] text-[var(--soft)]">
+            <span>
+              Oversight: <strong className="text-[var(--ink)] tabular-nums">{totalCases > 0 ? oversightCount : 3}</strong>
+            </span>
+            <span>
+              Otomatis: <strong className="text-[var(--ink)] tabular-nums">{totalCases > 0 ? autoCount : 3}</strong>
+            </span>
+          </div>
+        </div>
       </div>
 
       {simulationError && (
         <div className="hlb-alert danger flex items-center justify-between gap-3 p-4 text-sm font-medium text-[var(--ink)]">
           <span>{simulationError}</span>
           <button
+            type="button"
             onClick={() => setSimulationError(null)}
-            className="hlb-btn-secondary text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 cursor-pointer shrink-0"
+            className="hlb-btn-secondary text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 cursor-pointer shrink-0"
           >
             Tutup
           </button>
         </div>
       )}
 
-      {/* Leaderboard Table Panel */}
-      <div className="hlb-panel overflow-hidden">
-        <div className="px-5 py-3.5 border-b-2 border-[var(--edge)] flex items-center justify-between gap-2 bg-[var(--surface)]">
-          <h2 className="font-display font-normal text-xl text-[var(--ink)]">
-            Leaderboard Evaluasi Kebijakan
-          </h2>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--soft)]">
-            Rigid vs UU PDP
+      {/* Clean Bento Evaluation Table */}
+      <div className="bento-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="bento-eyebrow">EVALUASI KEBIJAKAN</span>
+            <h2 className="font-display font-bold text-lg text-[var(--ink)] tracking-tight">
+              Perbandingan Rigid vs UU PDP
+            </h2>
+          </div>
+          <span className="hlb-tag neutral font-mono">
+            Dry-Run Simulation
           </span>
         </div>
 
@@ -201,14 +234,14 @@ export const BenchmarkPage: React.FC = () => {
           <table className="hlb-table w-full text-left text-sm">
             <thead>
               <tr>
-                <th className="px-5 py-3.5">Kasus</th>
+                <th className="px-6 py-3.5">Kasus</th>
                 <th className="px-4 py-3.5">Mahasiswa</th>
-                <th className="px-4 py-3.5 min-w-[160px]">Skor Wajah</th>
+                <th className="px-4 py-3.5 min-w-[170px]">Skor Wajah</th>
                 <th className="px-3 py-3.5 text-center">Jarak GPS</th>
                 <th className="px-3 py-3.5 text-center">Telat</th>
                 <th className="px-3 py-3.5 text-center">Aturan Kaku</th>
                 <th className="px-3 py-3.5 text-center">UU PDP</th>
-                <th className="px-5 py-3.5 text-right">Aksi</th>
+                <th className="px-6 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -221,8 +254,8 @@ export const BenchmarkPage: React.FC = () => {
 
                 return (
                   <tr key={item.case_id}>
-                    <td className="px-5 py-3.5">
-                      <span className="font-display font-normal text-xl text-[var(--ink)] leading-none">
+                    <td className="px-6 py-3.5">
+                      <span className="font-display font-extrabold text-lg text-[var(--ink)] tracking-tight tabular-nums">
                         {item.case_id}
                       </span>
                     </td>
@@ -234,7 +267,7 @@ export const BenchmarkPage: React.FC = () => {
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="hlb-progress flex-1 min-w-[72px]">
+                        <div className="hlb-progress flex-1 min-w-[76px]">
                           <div style={{ width: `${scorePct}%` }} />
                         </div>
                         <span className="font-mono text-xs font-semibold text-[var(--ink)] tabular-nums w-11 text-right">
@@ -257,27 +290,27 @@ export const BenchmarkPage: React.FC = () => {
 
                     <td
                       className={`px-3 py-3.5 text-center whitespace-nowrap ${
-                        isPassedOrProtected ? 'bg-[var(--paper)]' : ''
+                        isPassedOrProtected ? 'bg-[var(--surface-alt)]/60' : ''
                       }`}
                     >
                       {renderStatusTag(item.status_uupdp)}
                     </td>
 
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                    <td className="px-6 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-2">
                         <button
-                          onClick={() => setDetailItem(item)}
-                          className="hlb-btn-secondary text-xs font-mono uppercase tracking-wider px-3 py-1.5 cursor-pointer"
-                        >
-                          Detail
-                        </button>
-                        <button
+                          type="button"
                           onClick={() => void runSimulation(item)}
                           disabled={isRunning || runningCaseId !== null}
                           className="hlb-btn-primary text-xs font-mono uppercase tracking-wider px-3.5 py-1.5 cursor-pointer disabled:opacity-50"
                         >
-                          {isRunning ? 'Menguji...' : 'Uji'}
+                          <Play className="w-3 h-3" />
+                          <span>{isRunning ? 'Menguji...' : 'Uji'}</span>
                         </button>
+                        <BentoArrowButton
+                          onClick={() => setDetailItem(item)}
+                          ariaLabel={`Buka detail kasus ${item.case_id}`}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -299,48 +332,49 @@ export const BenchmarkPage: React.FC = () => {
 
       {/* Modal Hasil Simulasi Dry-Run */}
       {simulationResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] animate-fade-in">
-          <div className="hlb-panel max-w-lg w-full p-6 shadow-[6px_6px_0_var(--shadow)] space-y-4">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b-2 border-[var(--edge)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-fade-in">
+          <div className="bento-card rounded-3xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--line)]">
               <div>
-                <span className="hlb-tag accent font-mono">
-                  Hasil Uji Simulasi Kasus {simulationResult.case_id}
+                <span className="bento-eyebrow">
+                  HASIL SIMULASI • KASUS {simulationResult.case_id}
                 </span>
-                <h3 className="font-display font-normal text-2xl text-[var(--ink)] mt-1.5 leading-tight">
+                <h3 className="font-display font-extrabold text-2xl text-[var(--ink)] tracking-tight mt-2 leading-tight">
                   {simulationResult.name}
                 </h3>
-                <p className="font-mono text-xs text-[var(--soft)]">
+                <p className="font-mono text-xs text-[var(--soft)] mt-0.5">
                   NIM {simulationResult.nim}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setSimulationResult(null)}
                 aria-label="Tutup"
-                className="hlb-btn-secondary p-1.5 cursor-pointer shrink-0"
+                className="hlb-theme-btn"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="hlb-tile p-3.5">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-alt)] p-3.5">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] block">
                   Aturan Kaku
                 </span>
                 <div className="mt-2">{renderStatusTag(simulationResult.status_awal)}</div>
               </div>
 
-              <div className="hlb-tile bg-[var(--paper)] p-3.5">
+              <div className="bento-sage rounded-2xl p-3.5">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] block">
                   Kepatuhan UU PDP
                 </span>
-                <div className="mt-2 font-mono font-semibold text-xs text-[var(--ink)]">
+                <div className="mt-2 font-mono font-bold text-xs text-[var(--ink)]">
                   {simulationResult.status_uupdp.replace(/_/g, ' ')}
                 </div>
               </div>
             </div>
 
-            <div className="bg-[var(--bg)] p-3.5 rounded-xl border-2 border-[var(--edge)] text-xs space-y-1">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-alt)] p-4 space-y-1.5">
               <span className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--soft)] block">
                 Penjelasan Sistem
               </span>
@@ -349,7 +383,7 @@ export const BenchmarkPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="hlb-alert info p-3.5 text-xs space-y-1">
+            <div className="bento-sage rounded-2xl p-4 space-y-1.5">
               <span className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--ink)] flex items-center gap-1.5">
                 <Scale className="w-3.5 h-3.5" />
                 <span>Rujukan Hukum UU PDP</span>

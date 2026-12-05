@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, ShieldAlert, XCircle } from 'lucide-react';
 import type { AttendanceRecord } from '../types';
 import type { Session } from '../auth';
 import { IconStudentCard } from './icons/FlaticonIcons';
+import { BentoBarChart, BentoDonut, BentoStepBar } from './BentoPrimitives';
 
 interface PresensiStatusCardProps {
   student: Session;
@@ -50,139 +51,150 @@ export const PresensiStatusCard: React.FC<PresensiStatusCardProps> = ({ student,
   const segments = [
     {
       key: 'hadir',
-      label: 'Tepat Waktu',
+      label: 'Hadir',
       count: counts.hadir,
       percent: pct(counts.hadir),
-      color: 'var(--green)',
-      dotClass: 'bg-[var(--green)]',
       icon: CheckCircle2,
       iconColor: 'text-[var(--green)]',
+      highlight: true,
     },
     {
       key: 'terlambat',
       label: 'Terlambat',
       count: counts.terlambat,
       percent: pct(counts.terlambat),
-      color: 'var(--orange)',
-      dotClass: 'bg-[var(--orange)]',
       icon: Clock,
       iconColor: 'text-[var(--orange)]',
+      highlight: false,
     },
     {
       key: 'review',
-      label: 'Review Dosen',
+      label: 'Review',
       count: counts.review,
       percent: pct(counts.review),
-      color: 'var(--blue)',
-      dotClass: 'bg-[var(--blue)]',
       icon: ShieldAlert,
       iconColor: 'text-[var(--blue)]',
+      highlight: false,
     },
     {
       key: 'tidakSah',
       label: 'Ditolak',
       count: counts.tidakSah,
       percent: pct(counts.tidakSah),
-      color: 'var(--red)',
-      dotClass: 'bg-[var(--red)]',
       icon: XCircle,
       iconColor: 'text-[var(--red)]',
+      highlight: false,
     },
   ];
 
-  return (
-    <div className="hlb-panel p-4 sm:p-5 space-y-4">
-      {/* Top Meta Bar */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
-        <span className="font-sans text-xs font-semibold text-[var(--soft)]">{currentDate}</span>
-        <span className="hlb-tag paper tabular-nums">{currentTime}</span>
-      </div>
+  const chartItems = segments.map((seg) => ({
+    label: seg.label,
+    value: total > 0 ? Math.round(seg.percent) : 12,
+    highlight: seg.highlight && seg.count > 0,
+  }));
 
-      {/* Student Profile Header & Verified Attendance Rate */}
-      <div className="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-[var(--yellow)] border border-[var(--on-yellow)] shadow-[2px_2px_0_var(--shadow)] flex items-center justify-center text-[var(--on-yellow)] shrink-0">
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      {/* Tile 1: Solar Yellow Profile Hero (Span 5 on md+) */}
+      <div className="bento-yellow p-5 sm:p-6 md:col-span-5 flex flex-col justify-between gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="bento-eyebrow">Profil Mahasiswa</span>
+          <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/10 tabular-nums">
+            {currentTime}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#0E0F12] text-[#FFE169] dark:text-[#00D4FF] flex items-center justify-center shrink-0">
             <IconStudentCard className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display font-normal text-xl sm:text-2xl text-[var(--ink)] leading-tight truncate">
-                {student.name}
+            <h1 className="font-display font-extrabold text-2xl sm:text-[26px] leading-tight tracking-tight truncate">
+              {student.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+              <span className="font-mono text-xs font-semibold tabular-nums">
+                NIM {student.nim}
               </span>
-              <span className="hlb-tag neutral shrink-0">NIM {student.nim}</span>
+              <span className="opacity-45">•</span>
+              <span className="font-sans text-xs opacity-80 truncate">{currentDate}</span>
             </div>
-            <p className="font-sans text-xs text-[var(--soft)] truncate mt-0.5">
-              Mahasiswa Aktif • Program Studi Sarjana
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#0E0F12] text-[#F6F7F9] px-4 py-3">
+          <BentoStepBar
+            current={total > 0 ? totalValid : 0}
+            total={Math.max(1, total)}
+            label={total > 0 ? `Kehadiran Sah (${attendanceRate}%)` : 'Belum Ada Catatan'}
+          />
+        </div>
+      </div>
+
+      {/* Tile 2: Obsidian / Jet Black KPI Donut (Span 3 on md+) */}
+      <div className="bento-dark p-5 sm:p-6 md:col-span-3 flex flex-col justify-between gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="bento-eyebrow">Kehadiran</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--bento-dark-soft)] tabular-nums">
+            {total} Total
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <BentoDonut
+            percent={attendanceRate}
+            size={76}
+            strokeWidth={7}
+            accentColor="var(--bento-cyan)"
+            trackColor="#FFFFFF"
+            label={`${attendanceRate}%`}
+          />
+          <div className="text-right min-w-0">
+            <div className="font-display font-extrabold text-3xl leading-none tabular-nums">
+              {totalValid}
+            </div>
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--bento-dark-soft)] mt-1.5">
+              Hadir Sah
+            </p>
+            <p className="font-sans text-[11px] text-[var(--bento-dark-soft)] mt-0.5">
+              {counts.hadir} tepat · {counts.terlambat} telat
             </p>
           </div>
         </div>
-
-        {/* Clean Attendance Rate Pill */}
-        <div className="hlb-tile-key px-3.5 py-2 text-right shrink-0">
-          <div className="font-display font-normal text-2xl sm:text-3xl text-[var(--on-yellow)] leading-none tabular-nums">
-            {attendanceRate}%
-          </div>
-          <div className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--on-yellow-soft)] mt-0.5 tabular-nums">
-            {total > 0 ? `${totalValid}/${total} Sah` : 'Belum Ada Data'}
-          </div>
-        </div>
       </div>
 
-      {/* Modern Segmented Distribution Bar (replaces clunky donut chart) */}
-      <div className="space-y-2 pt-1">
-        <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[var(--soft)]">
-          <span>Distribusi Kehadiran</span>
-          <span className="tabular-nums">{total} Total Catatan</span>
+      {/* Tile 3: Soft Sage Breakdown (Span 4 on md+) */}
+      <div className="bento-sage p-5 sm:p-6 md:col-span-4 flex flex-col justify-between gap-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="bento-eyebrow">Distribusi Status</span>
+          <span className="font-mono text-[10.5px] font-semibold text-[var(--soft)] tabular-nums">
+            {total} Catatan
+          </span>
         </div>
 
-        <div
-          className="w-full h-3.5 rounded-full bg-[var(--bg)] border border-[var(--edge)] overflow-hidden flex"
-          role="img"
-          aria-label={`Distribusi kehadiran: ${counts.hadir} tepat waktu, ${counts.terlambat} terlambat, ${counts.review} review dosen, ${counts.tidakSah} ditolak dari ${total} catatan`}
-        >
-          {total === 0 ? (
-            <div className="w-full h-full bg-[var(--line)]/60" />
-          ) : (
-            segments.map(
-              (seg) =>
-                seg.count > 0 && (
-                  <div
-                    key={seg.key}
-                    style={{ width: `${seg.percent}%`, backgroundColor: seg.color }}
-                    className="h-full transition-all duration-500 border-r last:border-r-0 border-[var(--surface)]/70"
-                    title={`${seg.label}: ${seg.count} (${Math.round(seg.percent)}%)`}
-                  />
-                )
-            )
-          )}
-        </div>
-      </div>
+        <BentoBarChart items={chartItems} height={46} variant="pill" />
 
-      {/* 4-Column Accurate Breakdown Tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {segments.map((seg) => {
-          const Icon = seg.icon;
-          const roundedPct = Math.round(seg.percent);
-          return (
-            <div key={seg.key} className="hlb-tile p-2.5 sm:p-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1 mb-1.5">
-                <span className="flex items-center font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[var(--soft)] truncate">
-                  <Icon className={`w-3.5 h-3.5 ${seg.iconColor} mr-1 shrink-0`} />
-                  <span className="truncate">{seg.label}</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-2">
+          {segments.map((seg) => {
+            const Icon = seg.icon;
+            return (
+              <div
+                key={seg.key}
+                className="rounded-xl bg-[var(--surface)]/80 border border-[var(--edge)]/15 px-2.5 py-2 flex items-center justify-between gap-1.5 min-w-0"
+              >
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${seg.iconColor}`} />
+                  <span className="font-mono text-[10px] font-semibold text-[var(--soft)] truncate">
+                    {seg.label}
+                  </span>
                 </span>
-                <span className={`w-2 h-2 rounded-full ${seg.dotClass} shrink-0`} />
-              </div>
-              <div className="flex items-baseline justify-between gap-1">
-                <span className="font-display font-normal text-2xl text-[var(--ink)] leading-none tabular-nums">
+                <span className="font-display font-bold text-sm text-[var(--ink)] tabular-nums shrink-0">
                   {seg.count}
                 </span>
-                <span className="font-mono text-[10px] text-[var(--soft)] tabular-nums">
-                  {roundedPct}%
-                </span>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
